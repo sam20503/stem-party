@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>猜歌派對</title>
+<style>
+  :root{
+    --bg:#fff8ef; --card:#ffffff; --soft:#fff1e2; --soft2:#f6efff;
+    --text:#2b2140; --sub:#6f6585; --dim:#a79fb8; --line:rgba(43,33,64,.08); --lane:rgba(43,33,64,.045);
+    --drums:#ff8a1f; --bass:#3fb54a; --other:#12aea1; --vocals:#9b5cff;
+    --accent:#ff4f8b; --accent2:#ff8a1f; --ok:#2fb36b; --danger:#e5484d;
+    --shadow:0 10px 30px -12px rgba(80,40,120,.25);
+    --r:22px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;color:var(--text);background:var(--bg);
+    font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:radial-gradient(50% 40% at 0% 0%, #ffe3c2 0%, transparent 70%),
+               radial-gradient(45% 40% at 100% 0%, #f1dcff 0%, transparent 70%),
+               radial-gradient(50% 45% at 100% 100%, #d8f6ef 0%, transparent 70%)}
+  button{font:inherit;color:inherit;cursor:pointer}
+  input,select{font:inherit;color:inherit}
+  .hidden{display:none!important}
+
+  /* ---------- 共用 ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;white-space:nowrap;
+    background:var(--card);border:2px solid var(--line);border-radius:999px;padding:9px 18px;font-size:15px;font-weight:600;
+    transition:transform .15s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background .15s}
+  .btn:hover{box-shadow:var(--shadow)}
+  .btn:active{transform:scale(.95)}
+  .btn:disabled{opacity:.4;cursor:default;box-shadow:none;transform:none}
+  .btn.big{font-size:20px;padding:14px 30px;font-weight:800}
+  .btn.go{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:0 10px 24px -10px rgba(255,79,139,.7)}
+  .btn.go:hover{filter:brightness(1.05)}
+  .btn.plain{background:transparent;border-color:transparent;color:var(--sub)}
+  .btn.plain:hover{background:rgba(43,33,64,.05);box-shadow:none}
+  .btn.danger{color:var(--danger)}
+  .card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow)}
+  .bar{height:6px;background:var(--lane);border-radius:3px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));width:0;transition:width .4s}
+  .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff;flex:none}
+  kbd{font-family:inherit;font-size:12px;color:var(--sub);background:var(--soft);border-radius:6px;padding:1px 7px}
+
+  /* ---------- 頂列＋步驟 ---------- */
+  header.top{display:flex;align-items:center;gap:12px;max-width:1060px;margin:0 auto;padding:22px 24px 0}
+  .logo{font-size:30px}
+  #partyName{background:transparent;border:2px dashed transparent;border-radius:12px;padding:2px 8px;font-size:24px;font-weight:900;
+    field-sizing:content;min-width:4em;max-width:60vw}
+  #partyName:hover{border-color:var(--line)} #partyName:focus{outline:none;border-color:var(--accent);background:#fff}
+  .steps{display:flex;gap:10px;max-width:1060px;margin:18px auto 0;padding:0 24px}
+  .steps button{flex:1;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.55);border:2px solid transparent;border-radius:18px;
+    padding:12px 16px;text-align:left;transition:background .2s,border-color .2s}
+  .steps button .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--lane);color:var(--sub);flex:none}
+  .steps button b{display:block;font-size:16px}
+  .steps button small{color:var(--sub);font-size:13px}
+  .steps button.on{background:#fff;border-color:var(--accent);box-shadow:var(--shadow)}
+  .steps button.on .n{background:var(--accent);color:#fff}
+  .steps button.done .n{background:var(--ok);color:#fff}
+
+  main.lib{max-width:1060px;margin:0 auto;padding:18px 24px 60px}
+  .pane{padding:26px 28px}
+  .pane h2{margin:0 0 4px;font-size:26px;font-weight:900}
+  .pane .lead{margin:0 0 18px;color:var(--sub);font-size:15px;line-height:1.6}
+  .next{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap}
+
+  /* 第 1 步：找歌 */
+  .search{display:flex;gap:10px}
+  .search input{flex:1;min-width:0;font-size:19px;padding:14px 20px;border-radius:999px;border:2px solid var(--line);background:#fff}
+  .search input:focus{outline:none;border-color:var(--accent)}
+  #results{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:14px}
+  .res{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;background:var(--soft);}
+  .res img{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none}
+  .res .tx{flex:1;min-width:0}
+  .res .tx b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .res .tx small{display:block;color:var(--sub);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .res .btn{padding:7px 14px;font-size:14px}
+  .res .btn.ic{width:38px;height:38px;padding:0}
+  .res .btn.added{background:var(--ok);color:#fff;border-color:transparent;opacity:1}
+  .smsg{color:var(--sub);margin-top:12px;font-size:14px}
+  .or{display:flex;align-items:center;gap:14px;color:var(--dim);font-size:13px;margin:22px 0 14px}
+  .or::before,.or::after{content:"";flex:1;height:2px;background:var(--line)}
+  .drop{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;border:2px dashed rgba(43,33,64,.18);border-radius:18px;
+    color:var(--sub);cursor:pointer;transition:background .2s,border-color .2s;font-size:15px}
+  .drop:hover,.drop.over{border-color:var(--accent);background:#fff0f5}
+  .drop b{color:var(--text)}
+
+  .mylist{margin-top:26px}
+  .mylist .hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .mylist .hd h3{margin:0;font-size:19px}
+  .mylist .hd .cnt{color:var(--sub);font-size:14px}
+  #songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .song{position:relative;display:flex;gap:12px;align-items:center;padding:10px;border-radius:18px;background:#fff;border:2px solid var(--line)}
+  .song .cover{width:64px;height:64px;border-radius:14px;background:var(--soft) center/cover no-repeat;flex:none;display:grid;place-items:center;font-size:26px}
+  .song .tx{flex:1;min-width:0}
+  .song .ti{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .song .ar{color:var(--sub);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chip-st{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--lane);color:var(--sub)}
+  .chip-st.ok{background:#e3f7ea;color:var(--ok)}
+  .chip-st.busy{background:#fff1e2;color:var(--drums)}
+  .chip-st.err{background:#fde8e8;color:var(--danger)}
+  .chip-st.played{background:var(--soft2);color:var(--vocals)}
+  .song .bar{margin-top:6px}
+  .song .menu{position:absolute;top:6px;right:6px;display:flex;gap:2px;opacity:0;transition:opacity .15s;background:#fff;border-radius:999px;padding:2px;box-shadow:var(--shadow)}
+  .song:hover .menu,.song:focus-within .menu{opacity:1}
+  .song .menu button{width:30px;height:30px;border:none;background:none;border-radius:50%;font-size:15px;display:grid;place-items:center}
+  .song .menu button:hover{background:var(--soft)}
+  .song .menu button:disabled{opacity:.3}
+  .song.played .cover{filter:grayscale(.7);opacity:.75}
+  .song .sugg{position:absolute;left:0;right:0;top:100%;z-index:4;margin-top:6px;padding:10px;background:#fff;border-radius:16px;box-shadow:var(--shadow);
+    display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--sub)}
+  .sugg button.c{text-align:left;background:var(--soft);border:none;border-radius:10px;padding:8px 10px;color:var(--text)}
+  .sugg button.c:hover{background:#ffe3c2}
+  .sugg small{color:var(--sub)}
+  .empty{color:var(--sub);text-align:center;padding:30px;border:2px dashed var(--line);border-radius:18px;grid-column:1/-1}
+  details.more{margin-top:16px;color:var(--sub);font-size:14px}
+  details.more summary{cursor:pointer;width:max-content}
+  details.more .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+
+  /* 第 2 步：玩家 */
+  .addp{display:flex;gap:10px}
+  .addp input{flex:1;min-width:0;font-size:19px;padding:14px 20px;border-radius:999px;border:2px solid var(--line);background:#fff}
+  .addp input:focus{outline:none;border-color:var(--accent)}
+  .plist{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;min-height:50px}
+  .plist .chip{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 8px 6px 6px;font-size:17px;font-weight:700}
+  .plist .chip .av{width:34px;height:34px;font-size:15px}
+  .plist .chip b{color:var(--accent);font-size:14px}
+  .plist .chip button{width:26px;height:26px;border:none;background:var(--lane);border-radius:50%;color:var(--sub);font-size:14px;line-height:1}
+  .plist .chip button:hover{background:#fde8e8;color:var(--danger)}
+  .hint0{color:var(--sub);font-size:15px;align-self:center}
+
+  /* 第 3 步：開始 */
+  .how{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 22px}
+  .how div{background:var(--soft);border-radius:18px;padding:16px;font-size:14px;color:var(--sub);line-height:1.6}
+  .how div b{display:block;font-size:30px;margin-bottom:6px}
+  .how div strong{color:var(--text);font-size:16px;display:block;margin-bottom:2px}
+  .summary{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;font-size:17px}
+  .summary .num{font-size:30px;font-weight:900;color:var(--accent)}
+  .startrow{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:20px;flex-wrap:wrap}
+  .startrow .btn.go{font-size:24px;padding:18px 44px}
+  .keys{margin-top:22px;color:var(--sub);font-size:13px;line-height:2;text-align:center}
+
+  /* ---------- 舞台 ---------- */
+  #stage{position:fixed;inset:0;display:flex;flex-direction:column;padding:2.6vh 3vw 2.4vh;gap:1.8vh}
+  .shead{display:flex;align-items:center;gap:12px}
+  .shead .pill{background:var(--text);color:#fff;font-weight:800;border-radius:999px;padding:.35em 1em;font-size:clamp(13px,1.9vh,20px)}
+  #brandStage{font-weight:800;color:var(--sub);font-size:clamp(13px,1.9vh,20px)}
+  .shead .grow{flex:1}
+  .shead .btn{font-size:clamp(12px,1.6vh,16px);padding:.5em 1.1em}
+  .ask{text-align:center}
+  .ask .q{font-size:clamp(26px,5.6vh,68px);font-weight:900;line-height:1.15}
+  .ask .q em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .ask .s{color:var(--sub);font-size:clamp(14px,2.2vh,24px);margin-top:.8vh}
+
+  .tracks{flex:1;min-height:0;display:grid;grid-template-columns:clamp(130px,15vw,240px) 1fr;gap:0 1vw;padding:1.6vh 1.4vw}
+  .labels{display:grid;grid-template-rows:repeat(4,1fr);gap:1.2vh;min-height:0}
+  .lb{display:flex;align-items:center;gap:.8vw;border-radius:16px;padding:0 1vw;background:var(--lane);min-height:0;user-select:none;transition:background .3s,transform .3s}
+  .lb .em{font-size:clamp(22px,4.2vh,48px);filter:grayscale(1);opacity:.45;transition:filter .3s,opacity .3s}
+  .lb b{display:block;font-size:clamp(16px,2.8vh,32px);font-weight:900;color:var(--dim);transition:color .3s}
+  .lb small{display:block;font-size:clamp(11px,1.5vh,16px);color:var(--dim)}
+  .lb.on{background:color-mix(in srgb,var(--c) 14%,white);cursor:pointer}
+  .lb.on .em{filter:none;opacity:1}
+  .lb.on b{color:var(--c)} .lb.on small{color:var(--sub)}
+  .lb.muted b{text-decoration:line-through;color:var(--dim)} .lb.muted .em{filter:grayscale(1);opacity:.45}
+  .lb.pulse{animation:pulse .9s ease-out}
+  @keyframes pulse{0%{transform:scale(1)}30%{transform:scale(1.06)}100%{transform:scale(1)}}
+  .tlwrap{position:relative;min-height:0}
+  #tl{width:100%;height:100%;display:block}
+  .stage-msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--sub);font-size:2.6vh;font-weight:700}
+
+  .board{display:flex;align-items:center;gap:.8vw;flex-wrap:wrap;padding:1.2vh 1.4vw}
+  .board h3{margin:0 .6vw 0 0;font-size:clamp(13px,1.8vh,19px);color:var(--sub);font-weight:700}
+  .pl{position:relative;display:flex;align-items:center;gap:.6vw;background:#fff;border:2px solid var(--line);border-radius:999px;
+    padding:.6vh 1vw .6vh .6vh;font-size:clamp(14px,2.1vh,24px);font-weight:800;transition:transform .15s cubic-bezier(.2,.8,.2,1),border-color .2s,background .2s}
+  .pl:hover{border-color:var(--accent)}
+  .pl .av{width:1.7em;height:1.7em;font-size:.72em}
+  .pl .sc{min-width:1.2em;text-align:center;font-variant-numeric:tabular-nums;color:var(--accent)}
+  .pl .ck{display:none}
+  .pl.hit{background:#e3f7ea;border-color:var(--ok)}
+  .pl.hit .ck{display:inline;color:var(--ok)}
+  .pl.lead .nm::after{content:" 👑";font-size:.8em}
+  .pl.bump .sc{animation:bump .5s cubic-bezier(.2,.9,.25,1.4)}
+  @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.8)}100%{transform:scale(1)}}
+  .board .tip{color:var(--dim);font-size:clamp(11px,1.4vh,14px);margin-left:auto}
+
+  .controls{display:flex;align-items:center;justify-content:center;gap:1vw;flex-wrap:wrap}
+  .controls .btn{font-size:clamp(13px,1.8vh,19px);padding:1.1vh 1.4vw}
+  .controls .btn.big{font-size:clamp(18px,3vh,32px);padding:1.6vh 2.6vw}
+  #bNext{background:var(--text);color:#fff;border-color:transparent}
+  #bNext:disabled{background:var(--lane);color:var(--dim)}
+  .controls .side{display:flex;gap:.5vw}
+
+  /* 揭曉卡 */
+  .reveal{position:fixed;inset:0;display:grid;place-items:center;background:rgba(43,33,64,.35);backdrop-filter:blur(8px);
+    opacity:0;pointer-events:none;transition:opacity .3s;z-index:10}
+  .reveal.show{opacity:1;pointer-events:auto}
+  .rcard{position:relative;display:flex;align-items:center;gap:3.4vw;padding:4.4vh 4vw;max-width:84vw;border-radius:32px;overflow:hidden;background:#fff;
+    box-shadow:0 40px 90px -30px rgba(80,40,120,.5);transform:scale(.86);opacity:0}
+  .rcard::before{content:"";position:absolute;inset:-30%;background:var(--cover,none) center/cover;filter:blur(70px) saturate(1.6);opacity:.22;z-index:0}
+  .rcard > *{position:relative}
+  .reveal.show .rcard{animation:pop .62s cubic-bezier(.2,.9,.25,1.25) forwards}
+  @keyframes pop{0%{transform:scale(.86);opacity:0}60%{transform:scale(1.03);opacity:1}100%{transform:scale(1);opacity:1}}
+  .rcard .art{width:28vh;height:28vh;border-radius:22px;background:var(--soft) center/cover no-repeat;flex:none;display:grid;place-items:center;font-size:10vh;
+    box-shadow:0 20px 40px -16px rgba(43,33,64,.5)}
+  .rcard .kick{color:var(--sub);font-size:2.1vh;font-weight:700}
+  .rcard .ti{font-size:clamp(32px,7.6vh,96px);font-weight:900;line-height:1.08;margin-top:.4vh;
+    background:linear-gradient(90deg,var(--accent),var(--vocals));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .rcard .ar{font-size:clamp(18px,3.4vh,40px);font-weight:700;margin-top:1vh}
+  .chips-t{color:var(--sub);font-size:1.9vh;margin-top:3vh;font-weight:700}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:1.2vh}
+  .rcard .acts{display:flex;gap:10px;margin-top:3vh;flex-wrap:wrap}
+  .rcard .hint{color:var(--dim);font-size:1.5vh;margin-top:1.6vh}
+
+  /* 視窗 */
+  .modal{position:fixed;inset:0;background:rgba(43,33,64,.35);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:20}
+  .sheet{width:min(860px,94vw);max-height:88vh;display:flex;flex-direction:column;padding:26px 28px;background:#fff;border-radius:26px;box-shadow:var(--shadow)}
+  .sheet h3{margin:0;font-size:22px;display:flex;align-items:baseline;gap:12px}
+  .sheet h3 small{color:var(--sub);font-weight:400;font-size:14px}
+  .sheet .bar{margin:14px 0 12px}
+  .help-k{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin-top:16px;font-size:15px;align-items:center}
+  #pfList{overflow:auto;flex:1;min-height:60px}
+  .pf{display:grid;grid-template-columns:28px 1fr 20px 1.4fr 70px;gap:12px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line);font-size:14px}
+  .pf .old{color:var(--sub)} .pf .arrow{color:var(--dim)}
+  .pf select{width:100%;background:#fff;border:2px solid var(--line);border-radius:10px;padding:7px}
+  .pf .bd{font-size:12px;text-align:center;border-radius:999px;padding:3px 0;font-weight:800}
+  .pf .bd.high{background:#e3f7ea;color:var(--ok)} .pf .bd.low{background:#fff1e2;color:var(--drums)} .pf .bd.none{color:var(--danger)}
+  .pf input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+  .pf-foot{display:flex;gap:10px;align-items:center;margin-top:16px;color:var(--sub);font-size:13px}
+
+  /* 頒獎（深色舞台感） */
+  #awards{--text:#fff;--sub:#cfc3ee;--dim:#9488b8;--line:rgba(255,255,255,.12);
+    position:fixed;inset:0;color:var(--text);background:radial-gradient(ellipse at 50% 20%,#4a2d7a 0%,#1a1030 70%);display:flex;flex-direction:column;
+    align-items:center;padding:4vh 4vw 3vh;overflow:hidden;cursor:pointer;user-select:none;z-index:15}
+  #confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .aw-head{text-align:center;position:relative}
+  .aw-head .b{color:var(--sub);font-size:2.2vh}
+  .aw-head .t{font-size:clamp(30px,7.4vh,90px);font-weight:900;letter-spacing:.08em;margin-top:.6vh;
+    background:linear-gradient(90deg,#ffd36b,#ff8ab3,#b99bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .aw-head .s{color:var(--sub);font-size:2vh;margin-top:.8vh}
+  .podium{display:flex;align-items:flex-end;justify-content:center;gap:2vw;height:48vh;margin-top:3vh;transition:height .6s cubic-bezier(.2,.8,.2,1),margin .6s}
+  .aw-final .podium{height:34vh;margin-top:1.6vh}
+  .pod{width:clamp(140px,20vw,300px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+  .pod .who{text-align:center;opacity:0;transform:translateY(20px) scale(.9);transition:opacity .4s,transform .6s cubic-bezier(.2,.9,.25,1.35);margin-bottom:1.4vh}
+  .pod.show .who{opacity:1;transform:none}
+  .pod .nm{font-size:clamp(20px,4.6vh,56px);font-weight:900;line-height:1.15}
+  .pod .sc{color:var(--sub);font-size:clamp(12px,1.9vh,20px);margin-top:.6vh}
+  .pod .blk{width:100%;border-radius:20px 20px 8px 8px;display:flex;align-items:flex-start;justify-content:center;padding-top:1.6vh;
+    font-size:clamp(28px,6vh,72px);font-weight:900;color:rgba(43,33,64,.8);transform-origin:bottom;transform:scaleY(0);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+  .podium.up .blk{transform:scaleY(1)}
+  .pod.p1 .blk{height:58%;background:linear-gradient(#ffe7a3,#ffc23d);transition-delay:.25s}
+  .pod.p2 .blk{height:40%;background:linear-gradient(#f1f1f7,#c7c7d6);transition-delay:.1s}
+  .pod.p3 .blk{height:28%;background:linear-gradient(#ffd6b5,#e9975f)}
+  .pod.p1 .nm{color:#ffd36b}
+  .pod.empty{visibility:hidden}
+  .aw-rest{display:grid;grid-template-columns:1.2fr 1fr;gap:2.4vw;width:min(1200px,92vw);margin-top:2.6vh;opacity:0;transform:translateY(30px);
+    transition:opacity .5s .2s,transform .6s .2s;min-height:0}
+  .aw-final .aw-rest{opacity:1;transform:none}
+  .aw-rest h4{margin:0 0 1vh;color:var(--sub);font-weight:500;font-size:1.9vh}
+  .rank{width:100%;border-collapse:collapse;font-size:clamp(13px,2vh,22px)}
+  .rank td{padding:.7vh .6vw;border-bottom:1px solid var(--line)}
+  .rank td.n{color:var(--dim);width:2.4em}
+  .rank td.c{text-align:right;font-variant-numeric:tabular-nums}
+  .rank td.d{text-align:right;color:var(--sub);font-size:.85em}
+  .prize{background:rgba(255,255,255,.08);border-radius:16px;padding:1.4vh 1.2vw;margin-bottom:1.2vh}
+  .prize .k{color:#ff9cc0;font-size:1.7vh;font-weight:800}
+  .prize .v{font-size:clamp(16px,2.6vh,30px);font-weight:900;margin-top:.4vh}
+  .prize .d{color:var(--sub);font-size:1.6vh;margin-top:.3vh}
+  .aw-hint{position:absolute;bottom:2vh;color:var(--dim);font-size:1.6vh}
+
+  .btn.pressed,.pl.pressed{transform:scale(.9)}
+
+  /* 錄影用開場（只在 ?render 出現） */
+  #intro{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;transition:opacity .5s}
+  #intro.out{opacity:0}
+  #intro .t{font-size:clamp(34px,6.4vh,90px);font-weight:900;animation:pop .7s cubic-bezier(.2,.9,.25,1.25) both}
+  #intro .s{color:var(--sub);font-size:clamp(15px,2.4vh,30px);animation:fadeUp .6s .35s both}
+  #intro .pills{display:flex;gap:2.4vw}
+  #intro .pills span{background:color-mix(in srgb,var(--c) 15%,white);color:var(--c);border-radius:999px;padding:1vh 3.4vw;font-size:clamp(16px,2.6vh,34px);font-weight:900;
+    animation:pop .55s cubic-bezier(.2,.9,.25,1.35) both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  @media (max-width:760px){
+    .steps button small{display:none}
+    .steps button{padding:10px;gap:8px}
+    .pane{padding:20px 18px}
+    .how{grid-template-columns:1fr 1fr}
+    .song .menu{opacity:1}
+    .search .btn.big,.addp .btn.big{padding:12px 18px}
+  }
+  /* 直式（手機、直式影片） */
+  @media (max-aspect-ratio: 4/5){
+    #stage{padding:3vh 4vw 2.4vh;gap:1.4vh}
+    .shead #brandStage{display:none}
+    .tracks{grid-template-columns:30vw 1fr;padding:1.2vh 2.4vw}
+    .lb small{display:none}
+    .board{padding:1.2vh 3vw;gap:1vh 2vw}
+    .board h3{width:100%}
+    .board .tip{display:none}
+    .controls{gap:1vh 2vw}
+    .controls .big{flex:1 1 40%;padding:1.6vh 2vw}
+    .controls .side{flex:1 1 100%;justify-content:center;flex-wrap:wrap}
+    .rcard{flex-direction:column;text-align:center;padding:4vh 6vw;max-width:90vw;gap:2.4vh}
+    .rcard .art{width:42vw;height:42vw}
+    .chips,.rcard .acts{justify-content:center}
+    .pod{width:29vw}
+    .pod .nm{font-size:clamp(18px,3.6vh,44px)}
+    .pod .sc{font-size:clamp(11px,1.5vh,16px)}
+    .podium{height:44vh;gap:2.4vw}
+    .aw-final .aw-head .t{font-size:clamp(24px,4.6vh,60px)}
+    .aw-final .podium{height:27vh;margin-top:1vh}
+    .aw-rest{grid-template-columns:1fr;gap:1.4vh;margin-top:1.6vh}
+    .aw-rest h4{font-size:1.6vh;margin-bottom:.6vh}
+    .rank td{padding:.5vh 1vw}
+    #prizes{display:grid;grid-template-columns:1fr 1fr;gap:1vh 2vw}
+    .prize{margin:0;padding:1vh 2.4vw}
+    .aw-final .aw-hint{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <header class="top">
+    <span class="logo">🎉</span>
+    <input id="partyName" maxlength="24" title="派對名稱，點一下可以改">
+  </header>
+  <nav class="steps">
+    <button data-step="1"><span class="n">1</span><span><b>選歌</b><small id="st1">搜尋或上傳</small></span></button>
+    <button data-step="2"><span class="n">2</span><span><b>加玩家</b><small id="st2">誰要一起玩</small></span></button>
+    <button data-step="3"><span class="n">3</span><span><b>開始玩</b><small>看規則、按開始</small></span></button>
+  </nav>
+</div>
+
+<main class="lib" id="library">
+  <!-- 第 1 步 -->
+  <section class="pane card" id="step1">
+    <h2>想猜哪些歌？</h2>
+    <p class="lead">打歌名或歌手，按「＋ 加入」。系統會自動把歌拆成 🥁 鼓、🎸 貝斯、🎹 伴奏、🎤 主唱 四軌，一首大約 10 秒。</p>
+    <div class="search">
+      <input id="q" placeholder="例如：不得不愛、周杰倫" autocomplete="off">
+      <button class="btn go big" id="qGo">搜尋</button>
+    </div>
+    <div id="results"></div>
+    <div class="smsg" id="smsg">搜尋到的是 Apple 提供的 30 秒試聽片段（通常是副歌）。想用整首歌，就用下面的方式上傳自己的音檔。</div>
+
+    <div class="or">或</div>
+    <label class="drop" id="drop">📁 <span><b>上傳自己的音檔</b>：拖進來或點這裡（mp3、m4a、wav、flac，可以一次多首）</span>
+      <input id="file" type="file" accept="audio/*,.flac,.m4a,.opus" multiple hidden>
+    </label>
+
+    <div class="mylist">
+      <div class="hd"><h3>已加入的歌</h3><span class="cnt" id="libCount"></span></div>
+      <div id="songs"></div>
+      <details class="more">
+        <summary>更多工具</summary>
+        <div class="row">
+          <button class="btn" id="proofAll">🔤 英文歌名改回中文</button>
+          <button class="btn" id="resetPlayed">↺ 全部改回「沒玩過」</button>
+          <button class="btn danger" id="deleteAll">🗑 清空曲庫</button>
+        </div>
+      </details>
+    </div>
+    <div class="next"><button class="btn go big" data-goto="2">下一步：加玩家 →</button></div>
+  </section>
+
+  <!-- 第 2 步 -->
+  <section class="pane card hidden" id="step2">
+    <h2>誰要一起玩？</h2>
+    <p class="lead">一個一個輸入名字，按 Enter。遊戲中有人猜對，主持人點一下他的名字就會加分。<br>不想記分的話，可以直接跳過這步。</p>
+    <div class="addp">
+      <input id="newPlayer" placeholder="輸入名字，按 Enter" maxlength="20" autocomplete="off">
+      <button class="btn go big" id="addPlayer">加入</button>
+    </div>
+    <div class="plist" id="plist"></div>
+    <div class="next">
+      <button class="btn plain" id="resetScore">分數歸零</button>
+      <button class="btn" data-goto="1">← 上一步</button>
+      <button class="btn go big" data-goto="3">下一步：開始玩 →</button>
+    </div>
+  </section>
+
+  <!-- 第 3 步 -->
+  <section class="pane card hidden" id="step3">
+    <h2>怎麼玩</h2>
+    <p class="lead">一首歌拆成四軌，一軌一軌放出來，看誰最早猜到。</p>
+    <div class="how">
+      <div><b>🥁</b><strong>1. 先放鼓</strong>一開始只聽得到鼓聲，猜到的人大聲喊歌名</div>
+      <div><b>➕</b><strong>2. 再加一軌</strong>沒人猜到，主持人就按「再加一軌」：貝斯 → 伴奏 → 主唱</div>
+      <div><b>👆</b><strong>3. 點名加分</strong>誰猜對了，就點他的名字，加 1 分</div>
+      <div><b>🎉</b><strong>4. 公布答案</strong>按「公布答案」看歌名，再按「下一題」</div>
+    </div>
+    <div class="summary" id="summary"></div>
+    <div class="startrow">
+      <button class="btn" data-goto="2">← 上一步</button>
+      <button class="btn go" id="randomGo">🎵 開始！</button>
+      <button class="btn" id="goAwards">🏆 頒獎</button>
+    </div>
+    <div class="keys">鍵盤快捷鍵：<kbd>→</kbd> 再加一軌　<kbd>Enter</kbd> 公布答案　<kbd>1</kbd>–<kbd>9</kbd> 第幾位玩家猜對　<kbd>N</kbd> 下一題　<kbd>空白</kbd> 暫停　<kbd>F</kbd> 全螢幕</div>
+  </section>
+</main>
+
+<!-- ============ 舞台 ============ -->
+<section id="stage" class="hidden">
+  <div class="shead">
+    <span class="pill" id="roundNo">第 1 題</span><span id="brandStage"></span>
+    <span class="grow"></span>
+    <button class="btn plain" id="bHelp">❓ 怎麼玩</button>
+    <button class="btn plain" id="bLib">✕ 回選單</button>
+  </div>
+  <div class="ask"><div class="q" id="qText">聽出來了嗎？</div><div class="s" id="hint"></div></div>
+
+  <div class="tracks card">
+    <div class="labels" id="labels"></div>
+    <div class="tlwrap"><canvas id="tl"></canvas><div class="stage-msg hidden" id="stageMsg"></div></div>
+  </div>
+
+  <aside class="board card" id="board"></aside>
+
+  <div class="controls">
+    <button class="btn big" id="bNext">➕ 再加一軌</button>
+    <button class="btn go big" id="bReveal">🎉 公布答案</button>
+    <div class="side">
+      <button class="btn plain" id="bPlay">⏸ 暫停</button>
+      <button class="btn plain" id="bPrev">↩ 少一軌</button>
+      <button class="btn plain" id="bPrevQ">⏮ 上一題</button>
+      <button class="btn plain" id="bNextQ">⏭ 跳過這題</button>
+      <button class="btn plain" id="bAward">🏆 頒獎</button>
+    </div>
+  </div>
+
+  <div class="reveal" id="reveal">
+    <div class="rcard" id="cCard">
+      <div class="art" id="cArt">🎵</div>
+      <div>
+        <div class="kick" id="cKick">答案是…</div>
+        <div class="ti" id="cTitle"></div>
+        <div class="ar" id="cArtist"></div>
+        <div class="chips-t" id="chipsT">誰猜對了？點名字加分 👇</div>
+        <div class="chips" id="chips"></div>
+        <div class="acts">
+          <button class="btn go big" id="cNext">下一題 →</button>
+          <button class="btn big" id="cStay">繼續聽這首</button>
+        </div>
+        <div class="hint">在第 <span id="cLv">1</span> 軌公布</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 怎麼玩 -->
+<div class="modal hidden" id="help">
+  <div class="sheet">
+    <h3>主持人小抄</h3>
+    <div class="help-k">
+      <kbd>→</kbd><span>再加一軌（鼓 → 貝斯 → 伴奏 → 主唱）</span>
+      <kbd>←</kbd><span>少一軌（公布答案後可以一軌一軌退回去回味）</span>
+      <kbd>1–9</kbd><span>第幾位玩家猜對（再按一次取消）</span>
+      <kbd>Enter</kbd><span>公布答案；答案卡打開時按 = 下一題</span>
+      <kbd>N</kbd><span>下一題　　<kbd>B</kbd> 上一題</span>
+      <kbd>空白</kbd><span>暫停／繼續</span>
+      <kbd>G</kbd><span>頒獎</span>
+      <kbd>F</kbd><span>全螢幕　　<kbd>Esc</kbd> 關掉視窗／回選單</span>
+      <span>👆</span><span>點左邊已經放出來的軌，可以單獨靜音那一軌</span>
+    </div>
+    <div class="next"><button class="btn go" id="helpClose">知道了</button></div>
+  </div>
+</div>
+
+<!-- 中文歌名校對 -->
+<div class="modal hidden" id="proof">
+  <div class="sheet">
+    <h3>英文歌名改回中文 <small id="pfProg"></small></h3>
+    <div style="color:var(--sub);font-size:13px;margin-top:6px;line-height:1.6">用歌手＋歌名到 iTunes 台灣區查，再比對歌曲長度確認是同一首。「高」＝很可能就是這首，已經幫你勾好；不對的話可以從選單換一個，或選「保留原本」。</div>
+    <div class="bar"><i id="pfBar"></i></div>
+    <div id="pfList"></div>
+    <div class="pf-foot">
+      <span id="pfSame"></span><span style="flex:1"></span>
+      <button class="btn" id="pfClose">關閉</button>
+      <button class="btn go" id="pfApply">套用勾選的</button>
+    </div>
+  </div>
+</div>
+
+<!-- 頒獎 -->
+<section id="awards" class="hidden">
+  <canvas id="confetti"></canvas>
+  <div class="aw-head"><div class="b" id="awBrand"></div><div class="t">頒獎典禮</div><div class="s" id="awSub"></div></div>
+  <div class="podium" id="podium">
+    <div class="pod p2" data-p="2"><div class="who"><div class="nm"></div><div class="sc"></div></div><div class="blk">2</div></div>
+    <div class="pod p1" data-p="1"><div class="who"><div class="nm"></div><div class="sc"></div></div><div class="blk">1</div></div>
+    <div class="pod p3" data-p="3"><div class="who"><div class="nm"></div><div class="sc"></div></div><div class="blk">3</div></div>
+  </div>
+  <div class="aw-rest">
+    <div><h4>最終排名（猜對題數；同分的話，越早猜到越前面）</h4><table class="rank" id="rankT"></table></div>
+    <div><h4>特別獎</h4><div id="prizes"></div></div>
+  </div>
+  <div class="aw-hint" id="awHint">點一下揭曉下一名・Esc 回去</div>
+</section>
+
+<audio id="preview"></audio>
+
+<script>
+const STEMS = [
+  {k:"drums",  name:"鼓",   em:"🥁", c:"--drums"},
+  {k:"bass",   name:"貝斯", em:"🎸", c:"--bass"},
+  {k:"other",  name:"伴奏", em:"🎹", c:"--other"},
+  {k:"vocals", name:"主唱", em:"🎤", c:"--vocals"},
+];
+const $ = s => document.querySelector(s);
+const RENDER = new URLSearchParams(location.search).has("render");  // 錄影：時間由外部逐格推進
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = s => { s = Math.max(0, Math.round(s || 0)); return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ls = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const BUSY = ["queued","separating","clipping"];
+
+/* ---------------- 狀態 ---------------- */
+let songs = [];
+let played = new Set(ls("sp.played", []));
+const savePlayed = () => localStorage.setItem("sp.played", JSON.stringify([...played]));
+let players = ls("sp.players", []);          // [{id, name}]
+let rounds  = ls("sp.rounds", []);           // [{songId, title, winners:[pid], lv:{pid:level}, revealed, revealLevel}]
+let curRound = null;
+const saveScore = () => { localStorage.setItem("sp.players", JSON.stringify(players)); localStorage.setItem("sp.rounds", JSON.stringify(rounds)); };
+const scoreOf = pid => rounds.reduce((n, r) => n + (r.winners.includes(pid) ? 1 : 0), 0);
+const curWinners = () => (curRound !== null && rounds[curRound]) ? rounds[curRound].winners : [];
+
+const partyInput = $("#partyName");
+partyInput.value = localStorage.getItem("sp.name") || "猜歌派對";
+const partyName = () => partyInput.value.trim() || "猜歌派對";
+const applyName = () => { $("#brandStage").textContent = partyName(); document.title = partyName(); };
+partyInput.addEventListener("input", () => { localStorage.setItem("sp.name", partyInput.value); applyName(); });
+partyInput.addEventListener("keydown", e => { if (e.key === "Enter") partyInput.blur(); });
+applyName();
+
+/* ---------------- 步驟 ---------------- */
+let step = 1;
+function goStep(n){
+  step = n;
+  [1,2,3].forEach(i => $(`#step${i}`).classList.toggle("hidden", i !== n));
+  document.querySelectorAll(".steps button").forEach(b => b.classList.toggle("on", +b.dataset.step === n));
+  if (n === 2) setTimeout(() => $("#newPlayer").focus(), 50);
+  if (n === 1 && !songs.length) setTimeout(() => $("#q").focus(), 50);
+  renderSummary(); window.scrollTo({top: 0});
+}
+document.querySelectorAll(".steps button").forEach(b => b.onclick = () => goStep(+b.dataset.step));
+document.querySelectorAll("[data-goto]").forEach(b => b.onclick = () => goStep(+b.dataset.goto));
+function renderSteps(){
+  const ready = songs.filter(s => s.state === "ready").length;
+  $("#st1").textContent = songs.length ? `已加入 ${songs.length} 首` : "搜尋或上傳";
+  $("#st2").textContent = players.length ? `${players.length} 位玩家` : "誰要一起玩";
+  document.querySelector('.steps [data-step="1"]').classList.toggle("done", ready > 0);
+  document.querySelector('.steps [data-step="2"]').classList.toggle("done", players.length > 0);
+}
+function renderSummary(){
+  const ready = songs.filter(s => s.state === "ready"), left = ready.filter(s => !played.has(s.id)).length;
+  const busy = songs.filter(s => BUSY.includes(s.state)).length;
+  $("#summary").innerHTML = !ready.length
+    ? `<span>還沒有可以玩的歌。${busy ? `有 ${busy} 首正在拆軌，等一下就好。` : `先回第 1 步加幾首歌。`}</span>`
+    : `<span><span class="num">${left}</span> 首還沒玩</span><span>・</span><span><span class="num">${players.length}</span> 位玩家</span>` +
+      (rounds.length ? `<span>・</span><span>已經玩了 <span class="num">${rounds.length}</span> 題</span>` : "");
+  $("#randomGo").disabled = !ready.length;
+  $("#randomGo").textContent = rounds.length ? "🎵 繼續玩" : "🎵 開始！";
+  $("#goAwards").classList.toggle("hidden", !rounds.some(r => r.winners.length));
+}
+
+/* ---------------- 玩家＋計分 ---------------- */
+const AV = ["--accent","--drums","--bass","--other","--vocals","--text"];
+const avatar = (p, i) => `<span class="av" style="background:var(${AV[i % AV.length]})">${esc([...p.name][0] || "?")}</span>`;
+function addPlayer(){
+  const inp = $("#newPlayer"), name = inp.value.trim(); if (!name) return;
+  players.push({id: Math.random().toString(36).slice(2, 9), name}); inp.value = ""; saveScore(); renderBoards();
+}
+function removePlayer(pid){
+  const p = players.find(x => x.id === pid); if (!p) return;
+  if (scoreOf(pid) && !confirm(`移除「${p.name}」？他的分數會一起消失。`)) return;
+  players = players.filter(x => x.id !== pid); rounds.forEach(r => r.winners = r.winners.filter(w => w !== pid));
+  saveScore(); renderBoards();
+}
+function toggleWin(pid){
+  if (!eng.song || !players.some(p => p.id === pid)) return;
+  if (curRound === null || !rounds[curRound]){
+    rounds.push({songId: eng.song.id, title: eng.song.title, winners: [], lv: {}}); curRound = rounds.length - 1;
+  }
+  const r = rounds[curRound], w = r.winners, i = w.indexOf(pid);
+  r.lv = r.lv || {};
+  if (i >= 0){ w.splice(i, 1); delete r.lv[pid]; }
+  else { w.push(pid); r.lv[pid] = r.revealLevel || Math.max(1, eng.level); }
+  saveScore(); renderBoards(i < 0 ? pid : null);
+}
+function plButton(p, i, bump){
+  const max = Math.max(0, ...players.map(x => scoreOf(x.id))), sc = scoreOf(p.id);
+  const cls = ["pl", curWinners().includes(p.id) ? "hit" : "", max > 0 && sc === max ? "lead" : "", bump === p.id ? "bump" : ""].join(" ");
+  return `<button class="${cls}" data-pid="${p.id}" title="猜對了？點一下（鍵盤 ${i+1}）">${avatar(p, i)}<span class="nm">${esc(p.name)}</span><span class="ck">✓</span><span class="sc">${sc}</span></button>`;
+}
+function renderBoards(bump){
+  $("#plist").innerHTML = players.length
+    ? players.map((p, i) => `<span class="chip">${avatar(p, i)}${esc(p.name)} <b>${scoreOf(p.id)} 分</b><button data-rm="${p.id}" title="移除">✕</button></span>`).join("")
+    : `<span class="hint0">還沒有玩家 👋</span>`;
+  const board = $("#board");
+  board.classList.toggle("hidden", !players.length);
+  board.innerHTML = `<h3>猜對的人點一下 +1</h3>` + players.map((p, i) => plButton(p, i, bump)).join("") +
+    `<span class="tip">點錯了，再點一次就取消</span>`;
+  $("#chips").innerHTML = players.map((p, i) => plButton(p, i, bump)).join("");
+  $("#chipsT").classList.toggle("hidden", !players.length);
+  renderSteps(); renderSummary();
+}
+$("#addPlayer").onclick = addPlayer;
+$("#newPlayer").addEventListener("keydown", e => { if (e.key === "Enter") addPlayer(); });
+$("#plist").addEventListener("click", e => { const id = e.target.closest("[data-rm]")?.dataset.rm; if (id) removePlayer(id); });
+$("#resetScore").onclick = () => { if (confirm("所有人的分數歸零、題目重新計算？")) { rounds = []; curRound = null; saveScore(); renderBoards(); } };
+["#board", "#chips"].forEach(sel => $(sel).addEventListener("click", e => {
+  const b = e.target.closest(".pl"); if (b){ e.stopPropagation(); toggleWin(b.dataset.pid); b.blur(); }
+}));
+
+/* ---------------- 第 1 步：搜尋 iTunes ---------------- */
+const PLAY = "▶", STOP = "⏸";
+let results = [];
+async function search(){
+  const q = $("#q").value.trim(); if (!q) return;
+  results = []; $("#results").innerHTML = ""; $("#smsg").textContent = "搜尋中…";
+  let j;
+  try { j = await (await fetch(`/api/search?q=${encodeURIComponent(q)}`)).json(); } catch (e) { j = {error: e.message}; }
+  if (j.error){ $("#smsg").textContent = `搜尋失敗（${j.error}）。請確認有連上網路，或改用上傳音檔。`; return; }
+  // 已經在曲庫裡的不再列出（同一個 iTunes 編號，或歌名＋歌手一樣的上傳檔）
+  const norm = t => String(t || "").toLowerCase().replace(/\s|[（(].*?[)）]/g, "");
+  const haveId = new Set(songs.map(s => s.itunesId).filter(Boolean));
+  const haveName = new Set(songs.map(s => norm(s.title) + "|" + norm(s.artist)));
+  results = j.results.filter(c => !haveId.has(c.trackId) && !haveName.has(norm(c.title) + "|" + norm(c.artist)));
+  const hidden = j.results.length - results.length;
+  if (!results.length){
+    $("#smsg").textContent = j.results.length ? `找到的 ${hidden} 首都已經加過了，換個關鍵字試試。` : "找不到，換個寫法試試（例如加上歌手名字）。";
+    return;
+  }
+  shown = 0; renderResults(hidden);
+}
+const PAGE = 24;
+let shown = 0, hiddenCnt = 0;
+function renderResults(hidden){
+  if (hidden != null) hiddenCnt = hidden;
+  const box = $("#results"), from = shown;
+  shown = Math.min(results.length, shown + PAGE);
+  box.querySelector(".more-res")?.remove();
+  box.insertAdjacentHTML("beforeend", results.slice(from, shown).map((c, k) => `
+    <div class="res" data-i="${from + k}">
+      <img src="${esc(c.art)}" alt="" loading="lazy">
+      <div class="tx"><b>${esc(c.title)}</b><small>${esc(c.artist)}・${esc(c.album)}</small></div>
+      <button class="btn ic" data-a="listen" title="試聽">${PLAY}</button>
+      <button class="btn" data-a="add">＋ 加入</button>
+    </div>`).join(""));
+  if (shown < results.length)
+    box.insertAdjacentHTML("beforeend", `<button class="btn more-res" style="grid-column:1/-1">顯示更多（還有 ${results.length - shown} 首）</button>`);
+  $("#smsg").textContent = `找到 ${results.length} 首` + (hiddenCnt ? `（已加入的 ${hiddenCnt} 首不再列出）` : "") + "。點 ▶ 先試聽，確定是這首再按「＋ 加入」。";
+  markAdded();
+}
+function markAdded(){
+  const have = new Set(songs.map(s => s.itunesId).filter(Boolean));
+  document.querySelectorAll("#results .res").forEach(el => {
+    const c = results[+el.dataset.i], b = el.querySelector('[data-a="add"]');
+    if (c && have.has(c.trackId)){ b.textContent = "✓ 已加入"; b.classList.add("added"); b.disabled = true; }
+  });
+}
+$("#qGo").onclick = search;
+$("#q").addEventListener("keydown", e => { if (e.key === "Enter") search(); });
+$("#results").addEventListener("click", async e => {
+  if (e.target.closest(".more-res")) return renderResults();
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  const c = results[+b.closest(".res").dataset.i]; if (!c) return;
+  if (b.dataset.a === "listen"){
+    const p = $("#preview");
+    if (!p.paused && p.dataset.src === c.preview){ p.pause(); return; }
+    p.src = c.preview; p.dataset.src = c.preview; p.dataset.id = ""; p.play(); return;
+  }
+  b.disabled = true; b.textContent = "加入中…";
+  let j;
+  try { j = await (await fetch("/api/add-itunes", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({trackId: c.trackId})})).json(); }
+  catch (err) { j = {error: err.message}; }
+  if (j.error){ b.disabled = false; b.textContent = "＋ 加入"; alert(j.error); return; }
+  await load();
+});
+
+/* ---------------- 已加入的歌 ---------------- */
+const STATE_TXT = {queued:"排隊拆軌中", separating:"拆軌中", clipping:"快好了", ready:"✓ 可以玩", error:"失敗"};
+function renderSongs(){
+  const box = $("#songs");
+  const nLeft = songs.filter(s => s.state === "ready" && !played.has(s.id)).length;
+  $("#libCount").textContent = songs.length ? `${songs.length} 首・還沒玩 ${nLeft} 首` : "";
+  renderSteps(); renderSummary(); markAdded();
+  if (!songs.length){ box.innerHTML = `<div class="empty">還沒有歌，先在上面搜尋一首試試 👆</div>`; return; }
+  const ids = new Set(songs.map(s => s.id));
+  [...box.children].forEach(el => { if (!ids.has(el.dataset.id)) el.remove(); });
+  box.querySelector(".empty")?.remove();
+  for (const s of songs){
+    let el = box.querySelector(`[data-id="${s.id}"]`);
+    if (!el){
+      el = document.createElement("div"); el.className = "song"; el.dataset.id = s.id;
+      el.innerHTML = `
+        <div class="cover">🎵</div>
+        <div class="tx"><div class="ti"></div><div class="ar"></div><span class="chip-st"></span><div class="bar"><i></i></div></div>
+        <div class="menu">
+          <button data-a="pre" title="試聽">${PLAY}</button>
+          <button data-a="edit" title="改歌名／歌手">✏️</button>
+          <button data-a="start" title="改從第幾秒開始">⏱</button>
+          <button data-a="zh" title="查中文歌名">🔤</button>
+          <button data-a="del" title="刪除">🗑</button>
+        </div>`;
+      el.addEventListener("click", e => rowAction(e, s.id));
+      box.appendChild(el);
+    }
+    el.querySelector(".ti").textContent = s.title || "（未命名）";
+    el.querySelector(".ar").textContent = s.artist || "—";
+    const busy = BUSY.includes(s.state), isPlayed = s.state === "ready" && played.has(s.id);
+    const st = el.querySelector(".chip-st");
+    let txt = STATE_TXT[s.state] || s.state;
+    if (s.state === "separating") txt += ` ${s.progress||0}%`;
+    if (isPlayed) txt = "玩過了";
+    st.textContent = txt; st.title = s.error || "";
+    st.className = "chip-st" + (s.state === "error" ? " err" : busy ? " busy" : isPlayed ? " played" : s.state === "ready" ? " ok" : "");
+    el.querySelector(".bar").style.display = busy ? "" : "none";
+    el.querySelector(".bar i").style.width = (s.state === "clipping" ? 100 : (s.progress||0)) + "%";
+    el.querySelectorAll('[data-a="pre"],[data-a="start"]').forEach(b => b.disabled = s.state !== "ready");
+    el.querySelector('[data-a="del"]').disabled = busy;
+    el.classList.toggle("played", isPlayed);
+    const cv = el.querySelector(".cover");
+    if (s.cover && cv.dataset.v !== String(s.version)){ cv.style.backgroundImage = `url(/media/${s.id}/cover.jpg)`; cv.textContent = ""; cv.dataset.v = String(s.version); }
+  }
+}
+async function rowAction(e, id){
+  const btn = e.target.closest("[data-a]"); if (!btn) return;
+  const a = btn.dataset.a, el = e.currentTarget, s = songs.find(x => x.id === id);
+  if (a === "zh") return lookupOne(el, s, btn);
+  if (a === "pre"){
+    const p = $("#preview");
+    if (!p.paused && p.dataset.id === id){ p.pause(); return; }
+    p.src = `/media/${id}/mix.mp3?v=${s.version}`; p.dataset.id = id; p.dataset.src = ""; p.play(); return;
+  }
+  if (a === "edit"){
+    const t = prompt("歌名（就是答案）", s.title || ""); if (t === null) return;
+    const ar = prompt("歌手", s.artist || ""); if (ar === null) return;
+    await api(`/api/song/${id}`, {title: t.trim(), artist: ar.trim()}); return load();
+  }
+  if (a === "start"){
+    const v = prompt(`這題要從歌曲的第幾秒開始播？\n（目前從第 ${Math.round(s.start || 0)} 秒，整首 ${fmt(s.duration)}）`, Math.round(s.start || 0));
+    if (v === null || isNaN(parseFloat(v))) return;
+    el.querySelector(".chip-st").textContent = "重新切片中…";
+    await api(`/api/song/${id}`, {start: parseFloat(v)}); return load();
+  }
+  if (a === "del"){
+    if (!confirm(`刪除「${s.title}」？`)) return;
+    await fetch(`/api/song/${id}`, {method: "DELETE"}); played.delete(id); savePlayed(); load();
+  }
+}
+async function api(url, body){
+  const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const j = await r.json(); if (j.error) alert(j.error); return j;
+}
+let pollTimer = null;
+async function load(){
+  try { songs = (await (await fetch("/api/songs")).json()).songs; } catch { return; }
+  renderSongs();
+  clearTimeout(pollTimer);
+  if (songs.some(s => BUSY.includes(s.state))) pollTimer = setTimeout(load, 1500);
+}
+async function upload(files){
+  for (const f of files){
+    const r = await fetch("/api/upload", {method: "POST", headers: {"X-Filename": encodeURIComponent(f.name)}, body: f});
+    const j = await r.json(); if (j.error) alert(`${f.name}：${j.error}`);
+    await load();
+  }
+}
+const drop = $("#drop");
+["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => upload([...e.dataTransfer.files]));
+$("#file").addEventListener("change", e => { upload([...e.target.files]); e.target.value = ""; });
+$("#deleteAll").onclick = async () => {
+  const n = songs.length;
+  if (!n){ alert("曲庫已經是空的。"); return; }
+  if (!confirm(`刪除全部 ${n} 首歌？會從這台電腦刪掉，無法復原。\n（正在拆軌的會保留，分數不受影響）`)) return;
+  const j = await (await fetch("/api/songs", {method: "DELETE"})).json();
+  played.clear(); savePlayed(); $("#preview").pause();
+  if (j.busy) alert(`已刪除 ${j.removed} 首；${j.busy} 首還在拆軌，先保留。`);
+  load();
+};
+$("#resetPlayed").onclick = () => { played.clear(); savePlayed(); renderSongs(); };
+$("#randomGo").onclick = () => nextQuestion();
+// 試聽鍵跟著播放狀態換圖示
+const prevEl = $("#preview");
+const syncPre = () => {
+  document.querySelectorAll('.song [data-a="pre"]').forEach(b => {
+    b.textContent = (!prevEl.paused && b.closest(".song").dataset.id === prevEl.dataset.id) ? STOP : PLAY; });
+  document.querySelectorAll('#results .res').forEach(el => {
+    const c = results[+el.dataset.i];
+    el.querySelector('[data-a="listen"]').textContent = (c && !prevEl.paused && prevEl.dataset.src === c.preview) ? STOP : PLAY; });
+};
+["play","pause","ended"].forEach(ev => prevEl.addEventListener(ev, syncPre));
+
+/* ---------------- 中文歌名校對 ---------------- */
+const same = (s, c) => (s.title || "").trim() === c.title.trim() && (s.artist || "").trim() === c.artist.trim();
+const candLabel = c => `${c.title} — ${c.artist}（${fmt(c.dur)}，差 ${c.delta} 秒）`;
+async function lookupOne(row, s, btn){
+  row.querySelector(".sugg")?.remove();
+  const html0 = btn.innerHTML; btn.disabled = true; btn.innerHTML = "…";
+  let j;
+  try { j = await (await fetch(`/api/lookup/${s.id}`, {method: "POST"})).json(); } catch (err) { j = {error: err.message}; }
+  btn.disabled = false; btn.innerHTML = html0;
+  const box = document.createElement("div"); box.className = "sugg";
+  if (j.error) box.innerHTML = `<span style="color:var(--danger)">查詢失敗：${esc(j.error)}</span>`;
+  else if (!j.candidates.length) box.innerHTML = `查不到，請按 ✏️ 自己改。`;
+  else {
+    box.innerHTML = `<span>是哪一首？點一下套用：</span>` + j.candidates.map((c, i) =>
+      `<button class="c" data-i="${i}">${esc(c.title)} — ${esc(c.artist)} <small>${fmt(c.dur)}${same(s, c) ? "・目前就是這個" : ""}</small></button>`).join("");
+    box.addEventListener("click", async ev => {
+      const b = ev.target.closest("button.c"); if (!b) return; ev.stopPropagation();
+      const c = j.candidates[+b.dataset.i];
+      await api(`/api/song/${s.id}`, {title: c.title, artist: c.artist}); box.remove(); load();
+    });
+  }
+  box.insertAdjacentHTML("beforeend", `<button class="btn plain" data-x>收起</button>`);
+  box.querySelector("[data-x]").onclick = ev => { ev.stopPropagation(); box.remove(); };
+  row.appendChild(box);
+}
+let pfTimer = null, pfShown = new Set();
+async function proofAll(){
+  $("#proof").classList.remove("hidden");
+  $("#pfList").innerHTML = ""; pfShown = new Set(); $("#pfSame").textContent = "";
+  await fetch("/api/lookup-all", {method: "POST"}); pollProof();
+}
+async function pollProof(){
+  clearTimeout(pfTimer);
+  const st = await (await fetch("/api/lookup-all")).json();
+  $("#pfProg").textContent = st.state === "running" ? `查詢中 ${st.done}／${st.total}` : `完成，共 ${st.total} 首`;
+  $("#pfBar").style.width = (st.total ? st.done / st.total * 100 : 100) + "%";
+  let nSame = 0;
+  for (const r of st.results){
+    const top = r.candidates[0];
+    if (top && same(r, top)) { nSame++; continue; }
+    if (pfShown.has(r.id)) continue;
+    pfShown.add(r.id);
+    const row = document.createElement("div"); row.className = "pf"; row.dataset.id = r.id;
+    const conf = !top ? "none" : top.conf;
+    row.innerHTML = `
+      <input type="checkbox" ${conf === "high" ? "checked" : ""} ${top ? "" : "disabled"}>
+      <div class="old">${esc(r.title)}<br><small>${esc(r.artist)}</small></div>
+      <div class="arrow">→</div>
+      <div>${top ? `<select>${r.candidates.map((c, i) => `<option value="${i}">${esc(candLabel(c))}</option>`).join("")}<option value="-1">保留原本</option></select>`
+                 : `<span style="color:var(--sub)">${r.error ? "查詢失敗：" + esc(r.error) : "查不到，請自己改"}</span>`}</div>
+      <div class="bd ${conf}">${{high: "高", low: "待確認", none: "—"}[conf]}</div>`;
+    row._cands = r.candidates;
+    row.querySelector("select")?.addEventListener("change", ev => { row.querySelector("input").checked = ev.target.value !== "-1"; });
+    $("#pfList").appendChild(row);
+  }
+  $("#pfSame").textContent = nSame ? `${nSame} 首已經是正確的中文名` : "";
+  if (st.state === "running") pfTimer = setTimeout(pollProof, 1000);
+  else if (!$("#pfList").children.length) $("#pfList").innerHTML = `<div class="empty">全部都已經是正確的中文名了 👍</div>`;
+}
+$("#proofAll").onclick = proofAll;
+$("#pfClose").onclick = () => { clearTimeout(pfTimer); $("#proof").classList.add("hidden"); load(); };
+$("#pfApply").onclick = async () => {
+  const rows = [...document.querySelectorAll("#pfList .pf")].filter(r => r.querySelector("input:checked"));
+  const btn = $("#pfApply"); btn.disabled = true;
+  for (const r of rows){
+    const i = +(r.querySelector("select")?.value ?? -1); if (i < 0) continue;
+    const c = r._cands[i];
+    await api(`/api/song/${r.dataset.id}`, {title: c.title, artist: c.artist}); r.remove();
+  }
+  btn.disabled = false; btn.textContent = `已套用 ${rows.length} 首`;
+  setTimeout(() => btn.textContent = "套用勾選的", 1800); load();
+};
+
+/* ---------------- 最終評分＋頒獎 ---------------- */
+function standings(){
+  const rows = players.map(p => {
+    const lvs = rounds.filter(r => r.winners.includes(p.id)).map(r => (r.lv && r.lv[p.id]) || r.revealLevel || 4);
+    return {p, correct: lvs.length, avg: lvs.length ? lvs.reduce((a, b) => a + b, 0) / lvs.length : Infinity, first: lvs.filter(l => l === 1).length};
+  });
+  rows.sort((a, b) => b.correct - a.correct || a.avg - b.avg);
+  let place = 0, prev = null;
+  rows.forEach((r, i) => { const key = `${r.correct}|${r.avg.toFixed(3)}`; if (key !== prev){ place = i + 1; prev = key; } r.place = place; });
+  return rows;
+}
+const aw = {step: 0, max: 0, groups: {}};
+function openAwards(){
+  if (!players.length){ alert("還沒有玩家，先到第 2 步加名字。"); return; }
+  pause();
+  const rows = standings(), nPlayed = rounds.filter(r => r.revealed || r.winners.length).length;
+  $("#awBrand").textContent = partyName();
+  $("#awSub").textContent = `共 ${nPlayed} 題・${players.length} 位玩家`;
+  aw.groups = {1: [], 2: [], 3: []};
+  rows.forEach(r => { if (r.correct > 0 && r.place <= 3) aw.groups[r.place].push(r); });
+  document.querySelectorAll(".pod").forEach(el => {
+    const g = aw.groups[el.dataset.p];
+    el.classList.remove("show"); el.classList.toggle("empty", !g.length);
+    el.querySelector(".nm").innerHTML = g.map(r => esc(r.p.name)).join("<br>");
+    el.querySelector(".sc").innerHTML = g.length ? `猜對 ${g[0].correct} 題` + (isFinite(g[0].avg) ? `<br>平均第 ${g[0].avg.toFixed(1)} 軌就猜到` : "") : "";
+  });
+  $("#rankT").innerHTML = rows.map(r => `<tr><td class="n">${r.place}</td><td>${esc(r.p.name)}</td>
+    <td class="c"><b>${r.correct}</b> 題</td><td class="d">${isFinite(r.avg) ? `平均第 ${r.avg.toFixed(1)} 軌` : "—"}</td></tr>`).join("");
+  const prizes = [];
+  const ear = [...rows].sort((a, b) => b.first - a.first)[0];
+  if (ear && ear.first > 0){
+    const tied = rows.filter(r => r.first === ear.first).map(r => esc(r.p.name)).join("、");
+    prizes.push(["👂 神耳獎", tied, `只聽鼓聲就猜對 ${ear.first} 次`]);
+  }
+  const done = rounds.filter(r => r.revealed);
+  if (done.length){
+    const min = Math.min(...done.map(r => r.winners.length)), max = Math.max(...done.map(r => r.winners.length));
+    if (min === 0 || max > min){
+      const hard = done.filter(r => r.winners.length === min).map(r => esc(r.title)).slice(0, 3).join("、");
+      prizes.push(["🤯 最難的一題", hard, min === 0 ? "沒有人猜到" : `只有 ${min} 人猜到`]);
+    }
+    if (max > min){
+      const easy = done.filter(r => r.winners.length === max).map(r => esc(r.title)).slice(0, 3).join("、");
+      prizes.push(["🎤 全場大合唱", easy, `${max} 人猜到`]);
+    }
+  }
+  $("#prizes").innerHTML = prizes.length ? prizes.map(([k, v, d]) => `<div class="prize"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("")
+    : `<div style="color:var(--dim)">還沒有公布過的題目。</div>`;
+  aw.seq = [3, 2, 1].filter(p => aw.groups[p].length);
+  aw.step = 0; aw.max = aw.seq.length + 1;
+  ["#library", "#stage", "#topbar"].forEach(s => $(s).classList.add("hidden"));
+  const a = $("#awards"); a.classList.remove("hidden", "aw-final");
+  const pod = $("#podium"); pod.classList.remove("up"); void pod.offsetWidth;
+  requestAnimationFrame(() => pod.classList.add("up"));
+  confetti.stop();
+  $("#awHint").textContent = aw.seq.length ? "點一下（或按 →）揭曉下一名・Esc 回去" : "還沒有人猜對任何一題・Esc 回去";
+  if (!aw.seq.length) awStep(1);
+}
+function awStep(d){
+  aw.step = Math.max(0, Math.min(aw.max, aw.step + d));
+  const shown = aw.seq.slice(0, Math.min(aw.step, aw.seq.length));
+  document.querySelectorAll(".pod").forEach(el => el.classList.toggle("show", shown.includes(+el.dataset.p)));
+  $("#awards").classList.toggle("aw-final", aw.step >= aw.max);
+  if (d > 0 && shown[shown.length - 1] === 1 && aw.step === aw.seq.length) confetti.burst();
+  if (aw.step >= aw.max) $("#awHint").textContent = "Esc 回去";
+}
+function closeAwards(){ confetti.stop(); $("#awards").classList.add("hidden"); if (eng.song) showStage(); else showLib(); }
+$("#awards").addEventListener("click", () => awStep(1));
+$("#goAwards").onclick = openAwards;
+
+const confetti = (() => {
+  const c = $("#confetti"), g2 = c.getContext("2d"); let parts = [], raf = 0;
+  const cols = ["#ffd36b","#ff6fa3","#7fe08a","#5fd6ff","#b99bff"];
+  function tick(){
+    const W = c.clientWidth, H = c.clientHeight;
+    if (c.width !== W) { c.width = W; c.height = H; }
+    g2.clearRect(0, 0, W, H);
+    parts.forEach(p => { p.vy += .12; p.vx *= .995; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      g2.save(); g2.translate(p.x, p.y); g2.rotate(p.r); g2.fillStyle = p.c; g2.fillRect(-p.w/2, -p.h/2, p.w, p.h * Math.abs(Math.cos(p.r*2))); g2.restore(); });
+    parts = parts.filter(p => p.y < H + 40);
+    raf = (parts.length && !RENDER) ? requestAnimationFrame(tick) : 0;
+  }
+  return {
+    burst(){
+      const W = c.clientWidth, H = c.clientHeight;
+      for (let i = 0; i < 220; i++){
+        const side = i % 2 ? 1 : -1;
+        parts.push({x: W/2 + side * W * .3, y: H * .75, vx: -side * (2 + Math.random() * 7) + (Math.random() - .5) * 3,
+          vy: -(8 + Math.random() * 9), r: Math.random() * 6, vr: (Math.random() - .5) * .3,
+          w: 7 + Math.random() * 6, h: 10 + Math.random() * 8, c: cols[i % cols.length]});
+      }
+      if (!raf && !RENDER) raf = requestAnimationFrame(tick);
+    },
+    step(){ if (parts.length) tick(); },
+    stop(){ parts = []; }
+  };
+})();
+
+/* ---------------- 音訊引擎 ---------------- */
+let ctx, master;
+const eng = { song:null, bufs:{}, gains:{}, srcs:[], peaks:null, len:60,
+  playing:false, t0Ctx:0, tAt:0, level:0, unlockAt:{}, muted:{}, revealed:false, loading:false };
+function ensureCtx(){
+  if (!ctx){ ctx = new AudioContext(); master = ctx.createGain(); master.connect(ctx.destination); }
+  if (ctx.state === "suspended") ctx.resume();
+}
+const clock = () => RENDER ? (window.__vt || 0) : ctx.currentTime;
+const nowT = () => eng.playing ? eng.tAt + (clock() - eng.t0Ctx) : eng.tAt;
+function stopSrcs(){ eng.srcs.forEach(s => { try{ s.stop(); }catch{} s.disconnect(); }); eng.srcs = []; }
+function play(){
+  if (!eng.song || eng.loading || eng.playing) return;
+  ensureCtx();
+  const when = ctx.currentTime + 0.06, off = eng.tAt % eng.len;
+  for (const st of STEMS){
+    const s = ctx.createBufferSource(); s.buffer = eng.bufs[st.k]; s.loop = true;
+    s.connect(eng.gains[st.k]); s.start(when, off); eng.srcs.push(s);
+  }
+  eng.t0Ctx = RENDER ? clock() : when; eng.playing = true; updateUI();
+}
+function pause(){ if (!eng.playing) return; eng.tAt = nowT(); eng.playing = false; stopSrcs(); updateUI(); }
+function toggle(){ eng.playing ? pause() : play(); }
+function applyGain(k, ramp=.06){
+  const on = eng.unlockAt[k] !== undefined && !eng.muted[k];
+  const g = eng.gains[k].gain; g.cancelScheduledValues(ctx.currentTime);
+  g.setTargetAtTime(on ? 1 : 0, ctx.currentTime, ramp);
+}
+function setLabel(st, state){
+  const lb = document.querySelector(`.lb[data-k="${st.k}"]`); if (!lb) return;
+  lb.classList.toggle("on", state !== "off"); lb.classList.toggle("muted", state === "muted");
+  lb.querySelector("small").textContent = {off: "🔒 還沒放", on: "播放中", muted: "靜音中（點一下打開）"}[state];
+}
+function unlock(i){
+  const st = STEMS[i]; if (!st || eng.unlockAt[st.k] !== undefined) return;
+  eng.unlockAt[st.k] = nowT(); applyGain(st.k);
+  eng.level = Math.max(eng.level, i + 1);
+  setLabel(st, "on");
+  const lb = document.querySelector(`.lb[data-k="${st.k}"]`);
+  lb.classList.remove("pulse"); void lb.offsetWidth; lb.classList.add("pulse");
+  updateUI();
+}
+function nextTrack(){
+  if (!eng.song || eng.loading || eng.level >= STEMS.length) return;
+  if (!eng.playing) play();
+  unlock(eng.level);
+}
+function prevTrack(){
+  if (!eng.song || eng.loading || eng.level <= 1) return;
+  const st = STEMS[eng.level - 1];
+  delete eng.unlockAt[st.k]; eng.muted[st.k] = false; applyGain(st.k, .08);
+  eng.level -= 1; setLabel(st, "off"); updateUI();
+}
+function reveal(silent){
+  if (!eng.song) return;
+  if (eng.revealed){ if (!silent) $("#reveal").classList.add("show"); return; }
+  if (!eng.playing) play();
+  const r = rounds[curRound];
+  const guessedAt = (r && r.revealLevel) || Math.max(1, eng.level);
+  if (r && !r.revealed){ r.revealed = true; r.revealLevel = guessedAt; saveScore(); }
+  eng.revealed = true;
+  STEMS.forEach((_, i) => unlock(i));
+  $("#cLv").textContent = guessedAt;
+  updateUI();
+  if (!silent) $("#reveal").classList.add("show");
+}
+function updateUI(){
+  const L = Math.max(1, eng.level), nxt = STEMS[eng.level];
+  if (eng.revealed){
+    $("#qText").innerHTML = `答案是 <em>${esc(eng.song?.title || "")}</em>`;
+    $("#hint").textContent = (eng.song?.artist ? `${eng.song.artist}・` : "") + "按 ↩ 少一軌，可以一軌一軌退回去回味";
+  } else {
+    $("#qText").innerHTML = L === 1 ? `聽得出來<em>這是哪首歌</em>嗎？` : `現在聽得出來了嗎？`;
+    $("#hint").textContent = L === 1 ? "現在只有 🥁 鼓聲，猜到的人大聲喊出來！" :
+      L < 4 ? `加入了 ${STEMS[L-1].em} ${STEMS[L-1].name}（第 ${L} 軌，共 4 軌）` : "🎤 主唱也來了，最後機會！";
+  }
+  const b = $("#bNext");
+  b.disabled = !eng.song || eng.loading || eng.level >= 4;
+  b.innerHTML = eng.level >= 4 ? "四軌都放了" : `➕ 再加一軌：${nxt.em} ${nxt.name}`;
+  $("#bReveal").innerHTML = eng.revealed ? "下一題 →" : "🎉 公布答案";
+  $("#bPrev").disabled = eng.level <= 1;
+  $("#bPlay").textContent = eng.playing ? "⏸ 暫停" : "▶ 繼續播";
+  $("#bPrevQ").disabled = !(curRound > 0);
+  $("#bNextQ").textContent = eng.revealed ? "⏭ 下一題" : "⏭ 跳過這題";
+}
+
+async function startQuestion(s, opt = {}){
+  if (!s || s.state !== "ready") return;
+  ensureCtx(); pause(); stopSrcs();
+  $("#preview").pause();
+  showStage();
+  Object.assign(eng, {song:s, bufs:{}, peaks:null, len:s.clipLen||60, tAt:0, level:0, unlockAt:{}, muted:{}, revealed:false, loading:true});
+  played.add(s.id); savePlayed();
+  if (opt.roundIdx != null) curRound = opt.roundIdx;
+  else { rounds.push({songId: s.id, title: s.title, winners: [], lv: {}}); curRound = rounds.length - 1; saveScore(); }
+  renderBoards();
+  $("#roundNo").textContent = `第 ${curRound + 1} 題` + (curRound < rounds.length - 1 ? "（回顧）" : "");
+  $("#reveal").classList.remove("show");
+  $("#cTitle").textContent = s.title || "（未命名）";
+  $("#cArtist").textContent = s.artist || "";
+  const art = $("#cArt");
+  if (s.cover){ const u = `url(/media/${s.id}/cover.jpg?v=${s.version})`; art.style.backgroundImage = u; art.textContent = ""; $("#cCard").style.setProperty("--cover", u); }
+  else { art.style.backgroundImage = ""; art.textContent = "🎵"; $("#cCard").style.removeProperty("--cover"); }
+  buildLabels(); updateUI(); msg("載入中…");
+  try{
+    const v = s.version;
+    const [peaks, ...bufs] = await Promise.all([
+      fetch(`/media/${s.id}/peaks.json?v=${v}`).then(r => r.json()),
+      ...STEMS.map(st => fetch(`/media/${s.id}/${st.k}.mp3?v=${v}`).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)))
+    ]);
+    if (eng.song !== s) return;
+    eng.peaks = peaks; eng.len = Math.min(...bufs.map(b => b.duration));
+    STEMS.forEach((st, i) => {
+      eng.bufs[st.k] = bufs[i];
+      if (!eng.gains[st.k]){ eng.gains[st.k] = ctx.createGain(); eng.gains[st.k].connect(master); }
+      eng.gains[st.k].gain.value = 0;
+    });
+    eng.loading = false; msg("");
+    play(); unlock(0);
+    if (opt.revealed) reveal(true);
+  }catch(err){ eng.loading = false; msg("載入失敗：" + err.message); }
+}
+function goRound(i){
+  const r = rounds[i]; if (!r) return;
+  const s = songs.find(x => x.id === r.songId);
+  if (!s || s.state !== "ready"){ alert(`第 ${i + 1} 題的歌（${r.title}）已經不在曲庫裡了。`); return; }
+  startQuestion(s, {roundIdx: i, revealed: !!r.revealed});
+}
+function prevQuestion(){ if (curRound === null || curRound <= 0){ msgFlash("已經是第一題"); return; } goRound(curRound - 1); }
+function msgFlash(t){ msg(t); setTimeout(() => { if ($("#stageMsg").textContent === t) msg(""); }, 1200); }
+function nextQuestion(){
+  if (curRound !== null && curRound < rounds.length - 1) return goRound(curRound + 1);
+  const pool = songs.filter(s => s.state === "ready" && !played.has(s.id));
+  if (!pool.length){
+    const any = songs.some(s => s.state === "ready");
+    if (!any){ alert("還沒有拆好軌的歌。"); showLib(); return; }
+    if (confirm("歌都玩過了！要把全部歌改回「沒玩過」再玩一輪嗎？\n（按取消就去頒獎）")){ played.clear(); savePlayed(); return nextQuestion(); }
+    return players.length ? openAwards() : showLib();
+  }
+  startQuestion(pool[Math.floor(Math.random() * pool.length)]);
+}
+
+/* ---------------- 舞台繪圖 ---------------- */
+function buildLabels(){
+  const box = $("#labels"); box.innerHTML = "";
+  for (const st of STEMS){
+    const d = document.createElement("div");
+    d.className = "lb"; d.dataset.k = st.k; d.style.setProperty("--c", `var(${st.c})`);
+    d.innerHTML = `<span class="em">${st.em}</span><span><b>${st.name}</b><small>🔒 還沒放</small></span>`;
+    d.onclick = () => { if (eng.unlockAt[st.k] === undefined) return;
+      eng.muted[st.k] = !eng.muted[st.k]; setLabel(st, eng.muted[st.k] ? "muted" : "on"); applyGain(st.k); };
+    box.appendChild(d);
+  }
+}
+function msg(t){ const m = $("#stageMsg"); m.textContent = t; m.classList.toggle("hidden", !t); }
+
+const cv = $("#tl"), g = cv.getContext("2d");
+const colors = {};
+function frame(){ requestAnimationFrame(frame); if (!RENDER) draw(); }
+function draw(){
+  if ($("#stage").classList.contains("hidden")) return;
+  const dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (!W || !H) return;
+  if (cv.width !== Math.round(W*dpr) || cv.height !== Math.round(H*dpr)){ cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
+  g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  STEMS.forEach(st => colors[st.k] = css(st.c));
+  const lane = css("--lane");
+  const gap = parseFloat(getComputedStyle($("#labels")).rowGap) || 10;
+  const laneH = (H - gap*3) / 4;
+  const visSec = 8, pps = W / visSec, x0 = W * .12;
+  const T = nowT(), tL = T - x0/pps;
+  STEMS.forEach((st, i) => {
+    const y = i*(laneH + gap), mid = y + laneH/2;
+    g.globalAlpha = 1; g.fillStyle = lane; g.beginPath(); g.roundRect(0, y, W, laneH, 16); g.fill();
+    const ua = eng.unlockAt[st.k];
+    if (ua === undefined || !eng.peaks) return;
+    const xs = Math.max(0, (ua - tL) * pps), col = colors[st.k], mute = eng.muted[st.k] ? .25 : 1;
+    const pk = eng.peaks.stems[st.k], rate = eng.peaks.rate, n = pk.length;
+    g.save(); g.beginPath(); g.roundRect(0, y, W, laneH, 16); g.clip();
+    g.globalAlpha = mute; g.fillStyle = col + "22"; g.fillRect(xs, y, W - xs, laneH);
+    g.fillStyle = col;
+    const amp = laneH * .4;
+    for (let x = Math.ceil(xs); x < W; x += 4){
+      const t = tL + x / pps;
+      const idx = Math.floor(((t % eng.len) + eng.len) % eng.len * rate);
+      let v = 0; for (let j = 0; j < Math.max(1, rate/pps*4); j++) v = Math.max(v, pk[(idx + j) % n] || 0);
+      const h = Math.max(2, (v/255) * amp);
+      g.globalAlpha = mute * (x < x0 ? .45 : 1);
+      g.beginPath(); g.roundRect(x, mid - h, 2.6, h*2, 1.3); g.fill();
+    }
+    g.restore();
+  });
+  g.globalAlpha = 1; g.fillStyle = css("--text");
+  g.fillRect(x0 - 1, 0, 2, H);
+}
+requestAnimationFrame(frame);
+
+/* ---------------- 切換畫面＋按鍵 ---------------- */
+function showStage(){ ["#library","#topbar","#awards"].forEach(s => $(s).classList.add("hidden")); $("#stage").classList.remove("hidden"); }
+function showLib(){ pause(); $("#reveal").classList.remove("show"); $("#stage").classList.add("hidden"); $("#library").classList.remove("hidden"); $("#topbar").classList.remove("hidden"); load(); goStep(step); }
+$("#bPlay").onclick = toggle;
+$("#bNext").onclick = nextTrack;
+$("#bPrev").onclick = prevTrack;
+$("#bReveal").onclick = () => eng.revealed ? nextQuestion() : reveal();
+$("#bPrevQ").onclick = prevQuestion;
+$("#bNextQ").onclick = nextQuestion;
+$("#bAward").onclick = openAwards;
+$("#bLib").onclick = showLib;
+$("#cNext").onclick = () => { $("#reveal").classList.remove("show"); nextQuestion(); };
+$("#cStay").onclick = () => $("#reveal").classList.remove("show");
+$("#reveal").onclick = e => { if (e.target.id === "reveal") $("#reveal").classList.remove("show"); };
+$("#bHelp").onclick = () => $("#help").classList.remove("hidden");
+$("#helpClose").onclick = () => $("#help").classList.add("hidden");
+
+const fs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+document.addEventListener("keydown", e => {
+  if (!$("#awards").classList.contains("hidden")){
+    if (e.key === "ArrowRight" || e.key === " " || e.key === "Enter"){ e.preventDefault(); awStep(1); }
+    else if (e.key === "ArrowLeft"){ e.preventDefault(); awStep(-1); }
+    else if (e.key === "Escape") closeAwards();
+    else if (e.key === "f" || e.key === "F") fs();
+    return;
+  }
+  if (!$("#help").classList.contains("hidden")){ if (e.key === "Escape" || e.key === "Enter") $("#help").classList.add("hidden"); return; }
+  if ($("#stage").classList.contains("hidden")) return;
+  if (e.target.tagName === "INPUT") return;
+  const k = e.key, cardOpen = $("#reveal").classList.contains("show");
+  if (k === " "){ e.preventDefault(); toggle(); }
+  else if (k === "ArrowRight"){ e.preventDefault(); nextTrack(); }
+  else if (k === "ArrowLeft"){ e.preventDefault(); prevTrack(); }
+  else if (/^[1-9]$/.test(k)){ const p = players[+k - 1]; if (p) toggleWin(p.id); }
+  else if (k === "Enter"){ e.preventDefault(); if (cardOpen){ $("#reveal").classList.remove("show"); nextQuestion(); } else reveal(); }
+  else if (k === "n" || k === "N"){ $("#reveal").classList.remove("show"); nextQuestion(); }
+  else if (k === "b" || k === "B"){ prevQuestion(); }
+  else if (k === "g" || k === "G"){ openAwards(); }
+  else if (k === "r" || k === "R"){ const p = eng.playing; pause(); eng.tAt = 0;
+    for (const st of STEMS) if (eng.unlockAt[st.k] !== undefined) eng.unlockAt[st.k] = Math.min(eng.unlockAt[st.k], 0); if (p) play(); }
+  else if (k === "f" || k === "F"){ fs(); }
+  else if (k === "?"){ $("#help").classList.remove("hidden"); }
+  else if (k === "Escape"){ if (cardOpen) $("#reveal").classList.remove("show"); else showLib(); }
+  document.activeElement?.blur?.();
+});
+document.querySelectorAll(".controls .btn").forEach(b => b.addEventListener("mouseup", () => b.blur()));
+
+renderBoards();
+load().then(() => goStep(songs.some(s => s.state === "ready") ? (players.length ? 3 : 2) : 1));
+
+/* ---------------- 錄影模式（?render）：外部呼叫 __step(dt) 逐格推進 ---------------- */
+if (RENDER){
+  window.__vt = 0;
+  const born = new Map(), unpress = [];
+  window.__step = dt => {
+    const t0 = window.__vt; window.__vt += dt;
+    for (let i = unpress.length - 1; i >= 0; i--) if (window.__vt >= unpress[i][0]){ unpress[i][1].classList.remove("pressed"); unpress.splice(i, 1); }
+    for (const a of document.getAnimations()){
+      if (!born.has(a)){ born.set(a, t0); a.pause(); }
+      a.currentTime = (window.__vt - born.get(a)) * 1000;
+    }
+    draw(); confetti.step();
+  };
+  window.__press = el => { if (typeof el === "string") el = document.querySelector(el); if (!el) return;
+    el.classList.add("pressed"); unpress.push([window.__vt + .22, el]); };
+  window.__intro = (title, sub) => {
+    const d = document.createElement("div"); d.id = "intro";
+    d.innerHTML = `<div class="t">${esc(title)}</div><div class="s">${esc(sub)}</div><div class="pills">` +
+      STEMS.map((st, i) => `<span style="--c:var(${st.c});animation-delay:${.7 + i * .16}s">${st.em} ${st.name}</span>`).join("") + `</div>`;
+    document.body.appendChild(d);
+  };
+}
+</script>
+</body>
+</html>

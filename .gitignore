@@ -1,0 +1,18 @@
+# 音樂與分軌（有版權，絕對不要上傳）
+songs/
+*.mp3
+*.m4a
+*.wav
+*.flac
+*.aac
+*.ogg
+*.opus
+*.mp4
+# 本機環境與暫存
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+demo/out/
+frames/
+.chrome-profile/
