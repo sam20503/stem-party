@@ -32,6 +32,25 @@ Stem separation uses the open-source AI model [Demucs](https://github.com/facebo
 
 The app opens http://127.0.0.1:8765/ in your browser. Keep the terminal window open, because closing it stops the server. The server only accepts connections from this computer, so other devices on your network cannot reach it.
 
+## Not technical? Let an AI install it
+
+If you use an AI assistant that can operate your computer (Claude Code, Codex, Cursor, etc.), paste this whole block into it:
+
+```text
+Please install and start "Stem Party" on this computer: https://github.com/sam20503/stem-party
+
+1. Detect my operating system (macOS / Windows / Linux) and explain in plain language what you are about to do.
+2. Check for git, Python 3.10+ and ffmpeg. If anything is missing, tell me what you need to install and how,
+   and install it only after I agree (Homebrew on macOS, winget on Windows, the system package manager on Linux).
+3. Clone the repository into a folder named stem-party inside my Documents folder.
+4. Start it: run ./start.command on macOS/Linux, or start.bat on Windows.
+   The first run downloads about 1 GB of runtime and AI model files, so run it in the background and tell me roughly how long to wait.
+5. Once the server is up, open http://127.0.0.1:8765/ and tell me how to start it again myself next time
+   (which file to double-click, and that the terminal window must stay open).
+6. If something fails, read the error and try to fix it yourself first; if you can't, tell me in plain language where it got stuck.
+Do not upload any music files from my computer, and do not change anything outside this folder (apart from installing required software).
+```
+
 ## How to play
 
 The home screen walks you through three steps:
