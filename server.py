@@ -257,10 +257,16 @@ _last_call = [0.0]
 lookup_state = {"state": "idle", "done": 0, "total": 0, "results": []}
 
 
-def itunes(term: str, limit: int = 25) -> list[dict]:
+def store(c: str | None) -> str:
+    """iTunes 商店國家代碼（介面語言決定，預設台灣）。"""
+    c = (c or "").strip().upper()
+    return c if re.fullmatch(r"[A-Z]{2}", c) else "TW"
+
+
+def itunes(term: str, limit: int = 25, country: str = "TW") -> list[dict]:
     if not term.strip():
         return []
-    q = urllib.parse.urlencode({"term": term, "country": "TW", "media": "music", "entity": "song", "limit": limit})
+    q = urllib.parse.urlencode({"term": term, "country": country, "media": "music", "entity": "song", "limit": limit})
     for attempt in range(3):
         wait = 1.2 - (time.time() - _last_call[0])  # iTunes 搜尋約每分鐘 20 次，慢慢問
         if wait > 0:
@@ -290,9 +296,9 @@ def itunes_card(r: dict) -> dict:
             "preview": r.get("previewUrl") or ""}
 
 
-def itunes_search(q: str) -> list[dict]:
+def itunes_search(q: str, country: str = "TW") -> list[dict]:
     out, seen = [], set()
-    for r in itunes(q, 200):  # iTunes 一次最多 200 筆
+    for r in itunes(q, 200, country):  # iTunes 一次最多 200 筆
         c = itunes_card(r)
         key = (c["title"], c["artist"])
         if c["preview"] and key not in seen:
@@ -308,11 +314,11 @@ def fetch(url: str, limit: int = 20 * 1024 * 1024) -> bytes:
         return r.read(limit)
 
 
-def add_from_itunes(track_id: int) -> dict:
+def add_from_itunes(track_id: int, country: str = "TW") -> dict:
     for m in list_songs():  # 同一首不重複加
         if m.get("itunesId") == track_id:
             return m
-    q = urllib.parse.urlencode({"id": track_id, "country": "TW"})
+    q = urllib.parse.urlencode({"id": track_id, "country": country})
     req = urllib.request.Request("https://itunes.apple.com/lookup?" + q, headers={"User-Agent": "stem-party/1.0"})
     with urllib.request.urlopen(req, timeout=12) as r:
         res = json.load(r).get("results", [])
@@ -449,7 +455,7 @@ class Handler(SimpleHTTPRequestHandler):
         super().__init__(*a, directory=str(ROOT / "web"), **kw)
 
     def end_headers(self):  # 頁面本身不快取，改版後重新整理就生效
-        if urlparse(self.path).path in ("/", "/index.html"):
+        if urlparse(self.path).path in ("/", "/index.html", "/i18n.js"):
             self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
@@ -479,11 +485,12 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json({"songs": list_songs()})
         if path == "/api/search":
             from urllib.parse import parse_qs
-            q = (parse_qs(urlparse(self.path).query).get("q") or [""])[0].strip()[:100]
+            qs = parse_qs(urlparse(self.path).query)
+            q = (qs.get("q") or [""])[0].strip()[:100]
             try:
-                return self.send_json({"results": itunes_search(q) if q else []})
+                return self.send_json({"results": itunes_search(q, store((qs.get("country") or [""])[0])) if q else []})
             except Exception as e:  # noqa: BLE001
-                return self.send_json({"error": f"搜尋失敗：{e}"}, 502)
+                return self.send_json({"error": str(e)}, 502)
         if path == "/api/lookup-all":
             return self.send_json(lookup_state)
         m = re.match(r"^/media/([a-z0-9]+)/(drums|bass|other|vocals|mix)\.mp3$", path) or \
@@ -515,7 +522,7 @@ class Handler(SimpleHTTPRequestHandler):
                 name = unquote(self.headers.get("X-Filename") or "song.mp3")
                 ext = Path(name).suffix.lower()
                 if ext not in AUDIO_EXT:
-                    return self.send_json({"error": f"不支援的格式：{ext or '無副檔名'}"}, 400)
+                    return self.send_json({"error": f"不支援的格式：{ext or '無副檔名'}", "code": "ext", "x": ext or "?"}, 400)
                 body = self.read_body()
                 sid = secrets.token_hex(6)
                 d = SONGS / sid
@@ -538,7 +545,7 @@ class Handler(SimpleHTTPRequestHandler):
 
             if path == "/api/add-itunes":
                 req = json.loads(self.read_body(1024 * 8) or b"{}")
-                return self.send_json(add_from_itunes(int(req.get("trackId") or 0)))
+                return self.send_json(add_from_itunes(int(req.get("trackId") or 0), store(req.get("country"))))
             if path == "/api/lookup-all":
                 if lookup_state.get("state") == "running":
                     return self.send_json(lookup_state)

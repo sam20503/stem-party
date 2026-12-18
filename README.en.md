@@ -1,14 +1,21 @@
 # Stem Party (猜歌派對)
 
-[中文](README.md) | **English**
+[繁體中文](README.md) | [简体中文](README.zh-CN.md) | **English** | [日本語](README.ja.md) | [Français](README.fr.md) | [Español](README.es.md)
 
 A guess-the-song party game. An AI model splits a song into four stems: **🥁 drums, 🎸 bass, 🎹 accompaniment, 🎤 vocals**. The host adds them back one at a time, and players race to name the song first. The host gives points to whoever guesses right, and the game ends with an awards ceremony.
 
 - Find songs by name (30-second iTunes previews), or upload your own audio files to play full songs
 - Stem separation runs entirely on your own computer: no cloud, no fees, and your audio is never uploaded anywhere
 - Scoreboard, review of past rounds, an awards podium (1st, 2nd and 3rd place plus special awards), and a portrait layout for phones
+- The interface comes in 6 languages: Traditional Chinese, Simplified Chinese, English, Japanese, French and Spanish (switch in the top-right corner)
 
-> The interface is in Traditional Chinese.
+| Pick songs | Guess |
+|---|---|
+| ![Pick songs](docs/home.en.png) | ![Guess](docs/stage.en.png) |
+| **Reveal** | **Awards** |
+| ![Reveal](docs/reveal.en.png) | ![Awards](docs/awards.en.png) |
+
+<sub>Album artwork is hidden in the screenshots.</sub>
 
 ## Requirements
 
@@ -56,21 +63,13 @@ Do not upload any music files from my computer, and do not change anything outsi
 The home screen walks you through three steps:
 
 1. **Pick songs**
-   - **Search**: type a song or artist, press ▶ to preview, then "＋ 加入" (Add). Searches use the iTunes Taiwan store and download its **30-second preview**, which is usually the chorus. Only your search text is sent to iTunes. Songs you have already added are left out of later search results.
+   - **Search**: type a song or artist, press ▶ to preview, then "＋ Add". You get Apple's **30-second iTunes preview**, which is usually the chorus. The iTunes store follows the interface language (English = US, 日本語 = Japan, Français = France, Español = Spain, 繁體中文 = Taiwan, 简体中文 = China). Only your search text is sent to iTunes. Songs you have already added are left out of later search results.
    - **Upload**: to play full songs, drag your own audio files in. Each round uses a 60-second clip. The title and artist come from the file's tags; if the file has no tags, they come from a file name in the form `Artist - Title.mp3`.
    - Hover over a song card to see its toolbar: ▶ preview, ✏️ rename, ⏱ change the start point, 🔤 look up the Chinese title, 🗑 delete.
-   - "更多工具" (More tools) has three options:
-     - Convert English titles to Chinese in bulk. It looks up iTunes Taiwan and matches songs by length.
-     - Mark every song as not played.
-     - Clear the whole library.
+   - "More tools": look up Chinese titles for English-named Chinese songs in bulk (matched by song length in the iTunes Taiwan store), mark every song as not played, or clear the library.
 2. **Add players**: type a name and press Enter. You can skip this step if you don't want to keep score.
-3. **Play**:
-   - The round starts with drums only.
-   - If nobody guesses, press "➕ 再加一軌" (Add a track).
-   - Click a player's name when they guess right to give them +1.
-   - Press "🎉 公布答案" (Reveal), then "下一題" (Next).
-
-   "❓ 怎麼玩" (top right) opens a cheat sheet for the host. Click a stem on the left that is already playing to mute it.
+3. **Play**: the round starts with drums only → if nobody guesses, press "➕ Add a track" → click a player's name when they guess right (+1) → "🎉 Reveal" → "Next song".
+   "❓ How to play" (top right) opens a cheat sheet for the host. Click a stem on the left that is already playing to mute just that stem.
 
 | Key | Action |
 |---|---|
@@ -85,14 +84,7 @@ The home screen walks you through three steps:
 | Esc | Close the answer card / back to the menu |
 | ? | Host cheat sheet |
 
-**Scoring**:
-- Each round records who guessed right and at which track.
-- Players are ranked by number of correct guesses. Ties are broken by the average track number at which they guessed, and earlier is better.
-- Special awards:
-  - 神耳獎 (Golden Ear): most correct guesses from the drums alone
-  - 最難的一題 (Hardest song)
-  - 全場大合唱 (Sing-along): the song most people got
-- Scores are saved in the browser and survive a page reload.
+**Scoring**: each round records who guessed right and at which track. Players are ranked by correct guesses; ties go to whoever guessed earlier on average. Special awards: Golden Ear (most songs named from the drums alone), Hardest song, and Sing-along (the song most people got). Scores are saved in the browser and survive a page reload.
 
 ## Why not Spotify or Apple Music?
 
@@ -101,9 +93,11 @@ Both services only play full songs through their official players, which are DRM
 ## Files
 
 - `server.py`: local server (bound to 127.0.0.1 only) and the separation queue
-- `web/index.html`: the three-step home screen, the game stage and the awards screen (one file with no frontend dependencies)
+- `web/index.html`: the three-step home screen, the game stage and the awards screen (no frontend dependencies)
+- `web/i18n.js`: the six interface languages. Add `?lang=en` (or `zh-TW`, `zh-CN`, `ja`, `fr`, `es`) to the URL to pick one directly
 - `start.command` / `start.bat` / `requirements.txt`: launchers and installation
-- `demo/`: scripts for recording a showcase video (optional; needs Node.js and Playwright's Chromium)
+- `demo/`: scripts for screenshots and a showcase video (optional; needs Node.js and Playwright's Chromium)
+- `docs/`: screenshots for this README
 - `songs/`: created when you run the app. It holds your audio files and stems, and it is **not under version control**.
 
 ## Disclaimer

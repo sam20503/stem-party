@@ -48,6 +48,9 @@
   .logo{font-size:30px}
   #partyName{background:transparent;border:2px dashed transparent;border-radius:12px;padding:2px 8px;font-size:24px;font-weight:900;
     field-sizing:content;min-width:4em;max-width:60vw}
+  header.top .grow{flex:1}
+  #langSel{font:inherit;font-size:14px;font-weight:700;color:var(--sub);background:rgba(255,255,255,.7);border:2px solid var(--line);
+    border-radius:12px;padding:6px 10px;cursor:pointer}
   #partyName:hover{border-color:var(--line)} #partyName:focus{outline:none;border-color:var(--accent);background:#fff}
   .steps{display:flex;gap:10px;max-width:1060px;margin:18px auto 0;padding:0 24px}
   .steps button{flex:1;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.55);border:2px solid transparent;border-radius:18px;
@@ -282,7 +285,13 @@
 
   @media (max-width:760px){
     .steps button small{display:none}
-    .steps button{padding:10px;gap:8px}
+    .steps{gap:6px;padding:0 14px}
+    header.top{padding:16px 14px 0;gap:8px} header.top .grow{display:none}
+    #partyName{font-size:19px;flex:1;min-width:0;max-width:none}
+    .logo{font-size:24px}
+    .steps button{padding:8px;gap:6px;min-width:0}
+    .steps button b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .steps button .n{width:28px;height:28px}
     .pane{padding:20px 18px}
     .how{grid-template-columns:1fr 1fr}
     .song .menu{opacity:1}
@@ -323,80 +332,82 @@
 <div id="topbar">
   <header class="top">
     <span class="logo">🎉</span>
-    <input id="partyName" maxlength="24" title="派對名稱，點一下可以改">
+    <input id="partyName" maxlength="24" data-i18n-title="partyTitle">
+    <span class="grow"></span>
+    <select id="langSel" data-i18n-title="lang"></select>
   </header>
   <nav class="steps">
-    <button data-step="1"><span class="n">1</span><span><b>選歌</b><small id="st1">搜尋或上傳</small></span></button>
-    <button data-step="2"><span class="n">2</span><span><b>加玩家</b><small id="st2">誰要一起玩</small></span></button>
-    <button data-step="3"><span class="n">3</span><span><b>開始玩</b><small>看規則、按開始</small></span></button>
+    <button data-step="1"><span class="n">1</span><span><b data-i18n="step1">選歌</b><small id="st1">搜尋或上傳</small></span></button>
+    <button data-step="2"><span class="n">2</span><span><b data-i18n="step2">加玩家</b><small id="st2">誰要一起玩</small></span></button>
+    <button data-step="3"><span class="n">3</span><span><b data-i18n="step3">開始玩</b><small data-i18n="step3Sub">看規則、按開始</small></span></button>
   </nav>
 </div>
 
 <main class="lib" id="library">
   <!-- 第 1 步 -->
   <section class="pane card" id="step1">
-    <h2>想猜哪些歌？</h2>
-    <p class="lead">打歌名或歌手，按「＋ 加入」。系統會自動把歌拆成 🥁 鼓、🎸 貝斯、🎹 伴奏、🎤 主唱 四軌，一首大約 10 秒。</p>
+    <h2 data-i18n="s1Title">想猜哪些歌？</h2>
+    <p class="lead" data-i18n="s1Lead">打歌名或歌手，按「＋ 加入」。系統會自動把歌拆成 🥁 鼓、🎸 貝斯、🎹 伴奏、🎤 主唱 四軌，一首大約 10 秒。</p>
     <div class="search">
-      <input id="q" placeholder="例如：不得不愛、周杰倫" autocomplete="off">
-      <button class="btn go big" id="qGo">搜尋</button>
+      <input id="q" data-i18n-ph="searchPh" autocomplete="off">
+      <button class="btn go big" id="qGo" data-i18n="searchBtn">搜尋</button>
     </div>
     <div id="results"></div>
-    <div class="smsg" id="smsg">搜尋到的是 Apple 提供的 30 秒試聽片段（通常是副歌）。想用整首歌，就用下面的方式上傳自己的音檔。</div>
+    <div class="smsg" id="smsg" data-i18n="s1Note">搜尋到的是 Apple 提供的 30 秒試聽片段（通常是副歌）。想用整首歌，就用下面的方式上傳自己的音檔。</div>
 
-    <div class="or">或</div>
-    <label class="drop" id="drop">📁 <span><b>上傳自己的音檔</b>：拖進來或點這裡（mp3、m4a、wav、flac，可以一次多首）</span>
+    <div class="or" data-i18n="or">或</div>
+    <label class="drop" id="drop">📁 <span data-i18n-html="dropHtml"><b>上傳自己的音檔</b>：拖進來或點這裡（mp3、m4a、wav、flac，可以一次多首）</span>
       <input id="file" type="file" accept="audio/*,.flac,.m4a,.opus" multiple hidden>
     </label>
 
     <div class="mylist">
-      <div class="hd"><h3>已加入的歌</h3><span class="cnt" id="libCount"></span></div>
+      <div class="hd"><h3 data-i18n="myList">已加入的歌</h3><span class="cnt" id="libCount"></span></div>
       <div id="songs"></div>
       <details class="more">
-        <summary>更多工具</summary>
+        <summary data-i18n="moreTools">更多工具</summary>
         <div class="row">
-          <button class="btn" id="proofAll">🔤 英文歌名改回中文</button>
-          <button class="btn" id="resetPlayed">↺ 全部改回「沒玩過」</button>
-          <button class="btn danger" id="deleteAll">🗑 清空曲庫</button>
+          <button class="btn" id="proofAll" data-i18n="proofAll">🔤 英文歌名改回中文</button>
+          <button class="btn" id="resetPlayed" data-i18n="resetPlayed">↺ 全部改回「沒玩過」</button>
+          <button class="btn danger" id="deleteAll" data-i18n="deleteAll">🗑 清空曲庫</button>
         </div>
       </details>
     </div>
-    <div class="next"><button class="btn go big" data-goto="2">下一步：加玩家 →</button></div>
+    <div class="next"><button class="btn go big" data-goto="2" data-i18n="next2">下一步：加玩家 →</button></div>
   </section>
 
   <!-- 第 2 步 -->
   <section class="pane card hidden" id="step2">
-    <h2>誰要一起玩？</h2>
-    <p class="lead">一個一個輸入名字，按 Enter。遊戲中有人猜對，主持人點一下他的名字就會加分。<br>不想記分的話，可以直接跳過這步。</p>
+    <h2 data-i18n="s2Title">誰要一起玩？</h2>
+    <p class="lead" data-i18n-html="s2Lead">一個一個輸入名字，按 Enter。遊戲中有人猜對，主持人點一下他的名字就會加分。<br>不想記分的話，可以直接跳過這步。</p>
     <div class="addp">
-      <input id="newPlayer" placeholder="輸入名字，按 Enter" maxlength="20" autocomplete="off">
-      <button class="btn go big" id="addPlayer">加入</button>
+      <input id="newPlayer" data-i18n-ph="playerPh" maxlength="20" autocomplete="off">
+      <button class="btn go big" id="addPlayer" data-i18n="add">加入</button>
     </div>
     <div class="plist" id="plist"></div>
     <div class="next">
-      <button class="btn plain" id="resetScore">分數歸零</button>
-      <button class="btn" data-goto="1">← 上一步</button>
-      <button class="btn go big" data-goto="3">下一步：開始玩 →</button>
+      <button class="btn plain" id="resetScore" data-i18n="resetScore">分數歸零</button>
+      <button class="btn" data-goto="1" data-i18n="back">← 上一步</button>
+      <button class="btn go big" data-goto="3" data-i18n="next3">下一步：開始玩 →</button>
     </div>
   </section>
 
   <!-- 第 3 步 -->
   <section class="pane card hidden" id="step3">
-    <h2>怎麼玩</h2>
-    <p class="lead">一首歌拆成四軌，一軌一軌放出來，看誰最早猜到。</p>
+    <h2 data-i18n="s3Title">怎麼玩</h2>
+    <p class="lead" data-i18n="s3Lead">一首歌拆成四軌，一軌一軌放出來，看誰最早猜到。</p>
     <div class="how">
-      <div><b>🥁</b><strong>1. 先放鼓</strong>一開始只聽得到鼓聲，猜到的人大聲喊歌名</div>
-      <div><b>➕</b><strong>2. 再加一軌</strong>沒人猜到，主持人就按「再加一軌」：貝斯 → 伴奏 → 主唱</div>
-      <div><b>👆</b><strong>3. 點名加分</strong>誰猜對了，就點他的名字，加 1 分</div>
-      <div><b>🎉</b><strong>4. 公布答案</strong>按「公布答案」看歌名，再按「下一題」</div>
+      <div><b>🥁</b><strong data-i18n="how1t">1. 先放鼓</strong><span data-i18n="how1">一開始只聽得到鼓聲，猜到的人大聲喊歌名</span></div>
+      <div><b>➕</b><strong data-i18n="how2t">2. 再加一軌</strong><span data-i18n="how2">沒人猜到，主持人就按「再加一軌」：貝斯 → 伴奏 → 主唱</span></div>
+      <div><b>👆</b><strong data-i18n="how3t">3. 點名加分</strong><span data-i18n="how3">誰猜對了，就點他的名字，加 1 分</span></div>
+      <div><b>🎉</b><strong data-i18n="how4t">4. 公布答案</strong><span data-i18n="how4">按「公布答案」看歌名，再按「下一題」</span></div>
     </div>
     <div class="summary" id="summary"></div>
     <div class="startrow">
-      <button class="btn" data-goto="2">← 上一步</button>
+      <button class="btn" data-goto="2" data-i18n="back">← 上一步</button>
       <button class="btn go" id="randomGo">🎵 開始！</button>
-      <button class="btn" id="goAwards">🏆 頒獎</button>
+      <button class="btn" id="goAwards" data-i18n="awards">🏆 頒獎</button>
     </div>
-    <div class="keys">鍵盤快捷鍵：<kbd>→</kbd> 再加一軌　<kbd>Enter</kbd> 公布答案　<kbd>1</kbd>–<kbd>9</kbd> 第幾位玩家猜對　<kbd>N</kbd> 下一題　<kbd>空白</kbd> 暫停　<kbd>F</kbd> 全螢幕</div>
+    <div class="keys" data-i18n-html="keysHtml">鍵盤快捷鍵：<kbd>→</kbd> 再加一軌　<kbd>Enter</kbd> 公布答案　<kbd>1</kbd>–<kbd>9</kbd> 第幾位玩家猜對　<kbd>N</kbd> 下一題　<kbd>空白</kbd> 暫停　<kbd>F</kbd> 全螢幕</div>
   </section>
 </main>
 
@@ -405,8 +416,8 @@
   <div class="shead">
     <span class="pill" id="roundNo">第 1 題</span><span id="brandStage"></span>
     <span class="grow"></span>
-    <button class="btn plain" id="bHelp">❓ 怎麼玩</button>
-    <button class="btn plain" id="bLib">✕ 回選單</button>
+    <button class="btn plain" id="bHelp" data-i18n="help">❓ 怎麼玩</button>
+    <button class="btn plain" id="bLib" data-i18n="backMenu">✕ 回選單</button>
   </div>
   <div class="ask"><div class="q" id="qText">聽出來了嗎？</div><div class="s" id="hint"></div></div>
 
@@ -422,10 +433,10 @@
     <button class="btn go big" id="bReveal">🎉 公布答案</button>
     <div class="side">
       <button class="btn plain" id="bPlay">⏸ 暫停</button>
-      <button class="btn plain" id="bPrev">↩ 少一軌</button>
-      <button class="btn plain" id="bPrevQ">⏮ 上一題</button>
+      <button class="btn plain" id="bPrev" data-i18n="lessTrack">↩ 少一軌</button>
+      <button class="btn plain" id="bPrevQ" data-i18n="prevQ">⏮ 上一題</button>
       <button class="btn plain" id="bNextQ">⏭ 跳過這題</button>
-      <button class="btn plain" id="bAward">🏆 頒獎</button>
+      <button class="btn plain" id="bAward" data-i18n="awards">🏆 頒獎</button>
     </div>
   </div>
 
@@ -433,16 +444,16 @@
     <div class="rcard" id="cCard">
       <div class="art" id="cArt">🎵</div>
       <div>
-        <div class="kick" id="cKick">答案是…</div>
+        <div class="kick" id="cKick" data-i18n="answerIs">答案是…</div>
         <div class="ti" id="cTitle"></div>
         <div class="ar" id="cArtist"></div>
-        <div class="chips-t" id="chipsT">誰猜對了？點名字加分 👇</div>
+        <div class="chips-t" id="chipsT" data-i18n="whoGot">誰猜對了？點名字加分 👇</div>
         <div class="chips" id="chips"></div>
         <div class="acts">
-          <button class="btn go big" id="cNext">下一題 →</button>
-          <button class="btn big" id="cStay">繼續聽這首</button>
+          <button class="btn go big" id="cNext" data-i18n="nextArrow">下一題 →</button>
+          <button class="btn big" id="cStay" data-i18n="stay">繼續聽這首</button>
         </div>
-        <div class="hint">在第 <span id="cLv">1</span> 軌公布</div>
+        <div class="hint" id="cLvT"></div>
       </div>
     </div>
   </div>
@@ -451,8 +462,8 @@
 <!-- 怎麼玩 -->
 <div class="modal hidden" id="help">
   <div class="sheet">
-    <h3>主持人小抄</h3>
-    <div class="help-k">
+    <h3 data-i18n="helpTitle">主持人小抄</h3>
+    <div class="help-k" data-i18n-html="helpHtml">
       <kbd>→</kbd><span>再加一軌（鼓 → 貝斯 → 伴奏 → 主唱）</span>
       <kbd>←</kbd><span>少一軌（公布答案後可以一軌一軌退回去回味）</span>
       <kbd>1–9</kbd><span>第幾位玩家猜對（再按一次取消）</span>
@@ -463,21 +474,21 @@
       <kbd>F</kbd><span>全螢幕　　<kbd>Esc</kbd> 關掉視窗／回選單</span>
       <span>👆</span><span>點左邊已經放出來的軌，可以單獨靜音那一軌</span>
     </div>
-    <div class="next"><button class="btn go" id="helpClose">知道了</button></div>
+    <div class="next"><button class="btn go" id="helpClose" data-i18n="gotIt">知道了</button></div>
   </div>
 </div>
 
 <!-- 中文歌名校對 -->
 <div class="modal hidden" id="proof">
   <div class="sheet">
-    <h3>英文歌名改回中文 <small id="pfProg"></small></h3>
-    <div style="color:var(--sub);font-size:13px;margin-top:6px;line-height:1.6">用歌手＋歌名到 iTunes 台灣區查，再比對歌曲長度確認是同一首。「高」＝很可能就是這首，已經幫你勾好；不對的話可以從選單換一個，或選「保留原本」。</div>
+    <h3><span data-i18n="pfTitle">英文歌名改回中文</span> <small id="pfProg"></small></h3>
+    <div style="color:var(--sub);font-size:13px;margin-top:6px;line-height:1.6" data-i18n="pfDesc">用歌手＋歌名到 iTunes 台灣區查，再比對歌曲長度確認是同一首。「高」＝很可能就是這首，已經幫你勾好；不對的話可以從選單換一個，或選「保留原本」。</div>
     <div class="bar"><i id="pfBar"></i></div>
     <div id="pfList"></div>
     <div class="pf-foot">
       <span id="pfSame"></span><span style="flex:1"></span>
-      <button class="btn" id="pfClose">關閉</button>
-      <button class="btn go" id="pfApply">套用勾選的</button>
+      <button class="btn" id="pfClose" data-i18n="close">關閉</button>
+      <button class="btn go" id="pfApply" data-i18n="pfApply">套用勾選的</button>
     </div>
   </div>
 </div>
@@ -485,27 +496,34 @@
 <!-- 頒獎 -->
 <section id="awards" class="hidden">
   <canvas id="confetti"></canvas>
-  <div class="aw-head"><div class="b" id="awBrand"></div><div class="t">頒獎典禮</div><div class="s" id="awSub"></div></div>
+  <div class="aw-head"><div class="b" id="awBrand"></div><div class="t" data-i18n="awTitle">頒獎典禮</div><div class="s" id="awSub"></div></div>
   <div class="podium" id="podium">
     <div class="pod p2" data-p="2"><div class="who"><div class="nm"></div><div class="sc"></div></div><div class="blk">2</div></div>
     <div class="pod p1" data-p="1"><div class="who"><div class="nm"></div><div class="sc"></div></div><div class="blk">1</div></div>
     <div class="pod p3" data-p="3"><div class="who"><div class="nm"></div><div class="sc"></div></div><div class="blk">3</div></div>
   </div>
   <div class="aw-rest">
-    <div><h4>最終排名（猜對題數；同分的話，越早猜到越前面）</h4><table class="rank" id="rankT"></table></div>
-    <div><h4>特別獎</h4><div id="prizes"></div></div>
+    <div><h4 data-i18n="rankH">最終排名（猜對題數；同分的話，越早猜到越前面）</h4><table class="rank" id="rankT"></table></div>
+    <div><h4 data-i18n="prizesH">特別獎</h4><div id="prizes"></div></div>
   </div>
   <div class="aw-hint" id="awHint">點一下揭曉下一名・Esc 回去</div>
 </section>
 
 <audio id="preview"></audio>
 
+<script src="i18n.js"></script>
 <script>
+applyI18n();
+{ const ls = document.getElementById("langSel");
+  ls.innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("");
+  ls.value = LANG;
+  ls.onchange = () => { localStorage.setItem("sp.lang", ls.value); location.reload(); }; }
+
 const STEMS = [
-  {k:"drums",  name:"鼓",   em:"🥁", c:"--drums"},
-  {k:"bass",   name:"貝斯", em:"🎸", c:"--bass"},
-  {k:"other",  name:"伴奏", em:"🎹", c:"--other"},
-  {k:"vocals", name:"主唱", em:"🎤", c:"--vocals"},
+  {k:"drums",  name:t("drums"), em:"🥁", c:"--drums"},
+  {k:"bass",   name:t("bass"), em:"🎸", c:"--bass"},
+  {k:"other",  name:t("other"), em:"🎹", c:"--other"},
+  {k:"vocals", name:t("vocals"), em:"🎤", c:"--vocals"},
 ];
 const $ = s => document.querySelector(s);
 const RENDER = new URLSearchParams(location.search).has("render");  // 錄影：時間由外部逐格推進
@@ -527,8 +545,8 @@ const scoreOf = pid => rounds.reduce((n, r) => n + (r.winners.includes(pid) ? 1 
 const curWinners = () => (curRound !== null && rounds[curRound]) ? rounds[curRound].winners : [];
 
 const partyInput = $("#partyName");
-partyInput.value = localStorage.getItem("sp.name") || "猜歌派對";
-const partyName = () => partyInput.value.trim() || "猜歌派對";
+partyInput.value = localStorage.getItem("sp.name") || t("partyDefault");
+const partyName = () => partyInput.value.trim() || t("partyDefault");
 const applyName = () => { $("#brandStage").textContent = partyName(); document.title = partyName(); };
 partyInput.addEventListener("input", () => { localStorage.setItem("sp.name", partyInput.value); applyName(); });
 partyInput.addEventListener("keydown", e => { if (e.key === "Enter") partyInput.blur(); });
@@ -548,8 +566,8 @@ document.querySelectorAll(".steps button").forEach(b => b.onclick = () => goStep
 document.querySelectorAll("[data-goto]").forEach(b => b.onclick = () => goStep(+b.dataset.goto));
 function renderSteps(){
   const ready = songs.filter(s => s.state === "ready").length;
-  $("#st1").textContent = songs.length ? `已加入 ${songs.length} 首` : "搜尋或上傳";
-  $("#st2").textContent = players.length ? `${players.length} 位玩家` : "誰要一起玩";
+  $("#st1").textContent = songs.length ? t("step1Added", {n: songs.length}) : t("step1Sub");
+  $("#st2").textContent = players.length ? t("step2Count", {n: players.length}) : t("step2Sub");
   document.querySelector('.steps [data-step="1"]').classList.toggle("done", ready > 0);
   document.querySelector('.steps [data-step="2"]').classList.toggle("done", players.length > 0);
 }
@@ -557,11 +575,11 @@ function renderSummary(){
   const ready = songs.filter(s => s.state === "ready"), left = ready.filter(s => !played.has(s.id)).length;
   const busy = songs.filter(s => BUSY.includes(s.state)).length;
   $("#summary").innerHTML = !ready.length
-    ? `<span>還沒有可以玩的歌。${busy ? `有 ${busy} 首正在拆軌，等一下就好。` : `先回第 1 步加幾首歌。`}</span>`
-    : `<span><span class="num">${left}</span> 首還沒玩</span><span>・</span><span><span class="num">${players.length}</span> 位玩家</span>` +
-      (rounds.length ? `<span>・</span><span>已經玩了 <span class="num">${rounds.length}</span> 題</span>` : "");
+    ? `<span>${t("sumNone")}${busy ? t("sumBusy", {n: busy}) : t("sumAdd")}</span>`
+    : `<span>${t("sumLeft", {n: `<span class="num">${left}</span>`})}</span><span>・</span><span>${t("sumPlayers", {n: `<span class="num">${players.length}</span>`})}</span>` +
+      (rounds.length ? `<span>・</span><span>${t("sumPlayed", {n: `<span class="num">${rounds.length}</span>`})}</span>` : "");
   $("#randomGo").disabled = !ready.length;
-  $("#randomGo").textContent = rounds.length ? "🎵 繼續玩" : "🎵 開始！";
+  $("#randomGo").textContent = rounds.length ? t("cont") : t("start");
   $("#goAwards").classList.toggle("hidden", !rounds.some(r => r.winners.length));
 }
 
@@ -574,7 +592,7 @@ function addPlayer(){
 }
 function removePlayer(pid){
   const p = players.find(x => x.id === pid); if (!p) return;
-  if (scoreOf(pid) && !confirm(`移除「${p.name}」？他的分數會一起消失。`)) return;
+  if (scoreOf(pid) && !confirm(t("confirmRemove", {name: p.name}))) return;
   players = players.filter(x => x.id !== pid); rounds.forEach(r => r.winners = r.winners.filter(w => w !== pid));
   saveScore(); renderBoards();
 }
@@ -592,16 +610,16 @@ function toggleWin(pid){
 function plButton(p, i, bump){
   const max = Math.max(0, ...players.map(x => scoreOf(x.id))), sc = scoreOf(p.id);
   const cls = ["pl", curWinners().includes(p.id) ? "hit" : "", max > 0 && sc === max ? "lead" : "", bump === p.id ? "bump" : ""].join(" ");
-  return `<button class="${cls}" data-pid="${p.id}" title="猜對了？點一下（鍵盤 ${i+1}）">${avatar(p, i)}<span class="nm">${esc(p.name)}</span><span class="ck">✓</span><span class="sc">${sc}</span></button>`;
+  return `<button class="${cls}" data-pid="${p.id}" title="${t("plTitle", {n: i+1})}">${avatar(p, i)}<span class="nm">${esc(p.name)}</span><span class="ck">✓</span><span class="sc">${sc}</span></button>`;
 }
 function renderBoards(bump){
   $("#plist").innerHTML = players.length
-    ? players.map((p, i) => `<span class="chip">${avatar(p, i)}${esc(p.name)} <b>${scoreOf(p.id)} 分</b><button data-rm="${p.id}" title="移除">✕</button></span>`).join("")
-    : `<span class="hint0">還沒有玩家 👋</span>`;
+    ? players.map((p, i) => `<span class="chip">${avatar(p, i)}${esc(p.name)} <b>${t("pts", {n: scoreOf(p.id)})}</b><button data-rm="${p.id}" title="${t("remove")}">✕</button></span>`).join("")
+    : `<span class="hint0">${t("noPlayers")}</span>`;
   const board = $("#board");
   board.classList.toggle("hidden", !players.length);
-  board.innerHTML = `<h3>猜對的人點一下 +1</h3>` + players.map((p, i) => plButton(p, i, bump)).join("") +
-    `<span class="tip">點錯了，再點一次就取消</span>`;
+  board.innerHTML = `<h3>${t("boardH")}</h3>` + players.map((p, i) => plButton(p, i, bump)).join("") +
+    `<span class="tip">${t("boardTip")}</span>`;
   $("#chips").innerHTML = players.map((p, i) => plButton(p, i, bump)).join("");
   $("#chipsT").classList.toggle("hidden", !players.length);
   renderSteps(); renderSummary();
@@ -609,7 +627,7 @@ function renderBoards(bump){
 $("#addPlayer").onclick = addPlayer;
 $("#newPlayer").addEventListener("keydown", e => { if (e.key === "Enter") addPlayer(); });
 $("#plist").addEventListener("click", e => { const id = e.target.closest("[data-rm]")?.dataset.rm; if (id) removePlayer(id); });
-$("#resetScore").onclick = () => { if (confirm("所有人的分數歸零、題目重新計算？")) { rounds = []; curRound = null; saveScore(); renderBoards(); } };
+$("#resetScore").onclick = () => { if (confirm(t("confirmReset"))) { rounds = []; curRound = null; saveScore(); renderBoards(); } };
 ["#board", "#chips"].forEach(sel => $(sel).addEventListener("click", e => {
   const b = e.target.closest(".pl"); if (b){ e.stopPropagation(); toggleWin(b.dataset.pid); b.blur(); }
 }));
@@ -619,10 +637,10 @@ const PLAY = "▶", STOP = "⏸";
 let results = [];
 async function search(){
   const q = $("#q").value.trim(); if (!q) return;
-  results = []; $("#results").innerHTML = ""; $("#smsg").textContent = "搜尋中…";
+  results = []; $("#results").innerHTML = ""; $("#smsg").textContent = t("searching");
   let j;
-  try { j = await (await fetch(`/api/search?q=${encodeURIComponent(q)}`)).json(); } catch (e) { j = {error: e.message}; }
-  if (j.error){ $("#smsg").textContent = `搜尋失敗（${j.error}）。請確認有連上網路，或改用上傳音檔。`; return; }
+  try { j = await (await fetch(`/api/search?q=${encodeURIComponent(q)}&country=${LANGS[LANG].store}`)).json(); } catch (e) { j = {error: e.message}; }
+  if (j.error){ $("#smsg").textContent = t("searchFail", {e: j.error}); return; }
   // 已經在曲庫裡的不再列出（同一個 iTunes 編號，或歌名＋歌手一樣的上傳檔）
   const norm = t => String(t || "").toLowerCase().replace(/\s|[（(].*?[)）]/g, "");
   const haveId = new Set(songs.map(s => s.itunesId).filter(Boolean));
@@ -630,7 +648,7 @@ async function search(){
   results = j.results.filter(c => !haveId.has(c.trackId) && !haveName.has(norm(c.title) + "|" + norm(c.artist)));
   const hidden = j.results.length - results.length;
   if (!results.length){
-    $("#smsg").textContent = j.results.length ? `找到的 ${hidden} 首都已經加過了，換個關鍵字試試。` : "找不到，換個寫法試試（例如加上歌手名字）。";
+    $("#smsg").textContent = j.results.length ? t("allAdded", {n: hidden}) : t("notFound");
     return;
   }
   shown = 0; renderResults(hidden);
@@ -646,19 +664,19 @@ function renderResults(hidden){
     <div class="res" data-i="${from + k}">
       <img src="${esc(c.art)}" alt="" loading="lazy">
       <div class="tx"><b>${esc(c.title)}</b><small>${esc(c.artist)}・${esc(c.album)}</small></div>
-      <button class="btn ic" data-a="listen" title="試聽">${PLAY}</button>
-      <button class="btn" data-a="add">＋ 加入</button>
+      <button class="btn ic" data-a="listen" title="${t("preview")}">${PLAY}</button>
+      <button class="btn" data-a="add">${t("addBtn")}</button>
     </div>`).join(""));
   if (shown < results.length)
-    box.insertAdjacentHTML("beforeend", `<button class="btn more-res" style="grid-column:1/-1">顯示更多（還有 ${results.length - shown} 首）</button>`);
-  $("#smsg").textContent = `找到 ${results.length} 首` + (hiddenCnt ? `（已加入的 ${hiddenCnt} 首不再列出）` : "") + "。點 ▶ 先試聽，確定是這首再按「＋ 加入」。";
+    box.insertAdjacentHTML("beforeend", `<button class="btn more-res" style="grid-column:1/-1">${t("more", {n: results.length - shown})}</button>`);
+  $("#smsg").textContent = t("found", {n: results.length, h: hiddenCnt ? t("hiddenN", {n: hiddenCnt}) : ""});
   markAdded();
 }
 function markAdded(){
   const have = new Set(songs.map(s => s.itunesId).filter(Boolean));
   document.querySelectorAll("#results .res").forEach(el => {
     const c = results[+el.dataset.i], b = el.querySelector('[data-a="add"]');
-    if (c && have.has(c.trackId)){ b.textContent = "✓ 已加入"; b.classList.add("added"); b.disabled = true; }
+    if (c && have.has(c.trackId)){ b.textContent = t("added"); b.classList.add("added"); b.disabled = true; }
   });
 }
 $("#qGo").onclick = search;
@@ -672,22 +690,22 @@ $("#results").addEventListener("click", async e => {
     if (!p.paused && p.dataset.src === c.preview){ p.pause(); return; }
     p.src = c.preview; p.dataset.src = c.preview; p.dataset.id = ""; p.play(); return;
   }
-  b.disabled = true; b.textContent = "加入中…";
+  b.disabled = true; b.textContent = t("adding");
   let j;
-  try { j = await (await fetch("/api/add-itunes", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({trackId: c.trackId})})).json(); }
+  try { j = await (await fetch("/api/add-itunes", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({trackId: c.trackId, country: LANGS[LANG].store})})).json(); }
   catch (err) { j = {error: err.message}; }
-  if (j.error){ b.disabled = false; b.textContent = "＋ 加入"; alert(j.error); return; }
+  if (j.error){ b.disabled = false; b.textContent = t("addBtn"); alert(/沒有試聽/.test(j.error) ? t("err_nopreview") : j.error); return; }
   await load();
 });
 
 /* ---------------- 已加入的歌 ---------------- */
-const STATE_TXT = {queued:"排隊拆軌中", separating:"拆軌中", clipping:"快好了", ready:"✓ 可以玩", error:"失敗"};
+const STATE_TXT = {queued: t("st_queued"), separating: t("st_separating"), clipping: t("st_clipping"), ready: t("st_ready"), error: t("st_error")};
 function renderSongs(){
   const box = $("#songs");
   const nLeft = songs.filter(s => s.state === "ready" && !played.has(s.id)).length;
-  $("#libCount").textContent = songs.length ? `${songs.length} 首・還沒玩 ${nLeft} 首` : "";
+  $("#libCount").textContent = songs.length ? t("libCount", {n: songs.length, m: nLeft}) : "";
   renderSteps(); renderSummary(); markAdded();
-  if (!songs.length){ box.innerHTML = `<div class="empty">還沒有歌，先在上面搜尋一首試試 👆</div>`; return; }
+  if (!songs.length){ box.innerHTML = `<div class="empty">${t("emptyLib")}</div>`; return; }
   const ids = new Set(songs.map(s => s.id));
   [...box.children].forEach(el => { if (!ids.has(el.dataset.id)) el.remove(); });
   box.querySelector(".empty")?.remove();
@@ -699,22 +717,22 @@ function renderSongs(){
         <div class="cover">🎵</div>
         <div class="tx"><div class="ti"></div><div class="ar"></div><span class="chip-st"></span><div class="bar"><i></i></div></div>
         <div class="menu">
-          <button data-a="pre" title="試聽">${PLAY}</button>
-          <button data-a="edit" title="改歌名／歌手">✏️</button>
-          <button data-a="start" title="改從第幾秒開始">⏱</button>
-          <button data-a="zh" title="查中文歌名">🔤</button>
-          <button data-a="del" title="刪除">🗑</button>
+          <button data-a="pre" title="${t("preview")}">${PLAY}</button>
+          <button data-a="edit" title="${t("editT")}">✏️</button>
+          <button data-a="start" title="${t("startT")}">⏱</button>
+          <button data-a="zh" title="${t("zhT")}">🔤</button>
+          <button data-a="del" title="${t("del")}">🗑</button>
         </div>`;
       el.addEventListener("click", e => rowAction(e, s.id));
       box.appendChild(el);
     }
-    el.querySelector(".ti").textContent = s.title || "（未命名）";
+    el.querySelector(".ti").textContent = s.title || t("untitled");
     el.querySelector(".ar").textContent = s.artist || "—";
     const busy = BUSY.includes(s.state), isPlayed = s.state === "ready" && played.has(s.id);
     const st = el.querySelector(".chip-st");
     let txt = STATE_TXT[s.state] || s.state;
     if (s.state === "separating") txt += ` ${s.progress||0}%`;
-    if (isPlayed) txt = "玩過了";
+    if (isPlayed) txt = t("st_played");
     st.textContent = txt; st.title = s.error || "";
     st.className = "chip-st" + (s.state === "error" ? " err" : busy ? " busy" : isPlayed ? " played" : s.state === "ready" ? " ok" : "");
     el.querySelector(".bar").style.display = busy ? "" : "none";
@@ -736,18 +754,18 @@ async function rowAction(e, id){
     p.src = `/media/${id}/mix.mp3?v=${s.version}`; p.dataset.id = id; p.dataset.src = ""; p.play(); return;
   }
   if (a === "edit"){
-    const t = prompt("歌名（就是答案）", s.title || ""); if (t === null) return;
-    const ar = prompt("歌手", s.artist || ""); if (ar === null) return;
-    await api(`/api/song/${id}`, {title: t.trim(), artist: ar.trim()}); return load();
+    const nt = prompt(t("pTitle"), s.title || ""); if (nt === null) return;
+    const ar = prompt(t("pArtist"), s.artist || ""); if (ar === null) return;
+    await api(`/api/song/${id}`, {title: nt.trim(), artist: ar.trim()}); return load();
   }
   if (a === "start"){
-    const v = prompt(`這題要從歌曲的第幾秒開始播？\n（目前從第 ${Math.round(s.start || 0)} 秒，整首 ${fmt(s.duration)}）`, Math.round(s.start || 0));
+    const v = prompt(t("pStart", {s: Math.round(s.start || 0), d: fmt(s.duration)}), Math.round(s.start || 0));
     if (v === null || isNaN(parseFloat(v))) return;
-    el.querySelector(".chip-st").textContent = "重新切片中…";
+    el.querySelector(".chip-st").textContent = t("reclipping");
     await api(`/api/song/${id}`, {start: parseFloat(v)}); return load();
   }
   if (a === "del"){
-    if (!confirm(`刪除「${s.title}」？`)) return;
+    if (!confirm(t("confirmDel", {t: s.title}))) return;
     await fetch(`/api/song/${id}`, {method: "DELETE"}); played.delete(id); savePlayed(); load();
   }
 }
@@ -765,7 +783,7 @@ async function load(){
 async function upload(files){
   for (const f of files){
     const r = await fetch("/api/upload", {method: "POST", headers: {"X-Filename": encodeURIComponent(f.name)}, body: f});
-    const j = await r.json(); if (j.error) alert(`${f.name}：${j.error}`);
+    const j = await r.json(); if (j.error) alert(`${f.name}: ${j.code === "ext" ? t("err_ext", {x: j.x}) : j.error}`);
     await load();
   }
 }
@@ -776,11 +794,11 @@ drop.addEventListener("drop", e => upload([...e.dataTransfer.files]));
 $("#file").addEventListener("change", e => { upload([...e.target.files]); e.target.value = ""; });
 $("#deleteAll").onclick = async () => {
   const n = songs.length;
-  if (!n){ alert("曲庫已經是空的。"); return; }
-  if (!confirm(`刪除全部 ${n} 首歌？會從這台電腦刪掉，無法復原。\n（正在拆軌的會保留，分數不受影響）`)) return;
+  if (!n){ alert(t("libEmpty")); return; }
+  if (!confirm(t("confirmDelAll", {n}))) return;
   const j = await (await fetch("/api/songs", {method: "DELETE"})).json();
   played.clear(); savePlayed(); $("#preview").pause();
-  if (j.busy) alert(`已刪除 ${j.removed} 首；${j.busy} 首還在拆軌，先保留。`);
+  if (j.busy) alert(t("delAllBusy", {n: j.removed, m: j.busy}));
   load();
 };
 $("#resetPlayed").onclick = () => { played.clear(); savePlayed(); renderSongs(); };
@@ -798,7 +816,7 @@ const syncPre = () => {
 
 /* ---------------- 中文歌名校對 ---------------- */
 const same = (s, c) => (s.title || "").trim() === c.title.trim() && (s.artist || "").trim() === c.artist.trim();
-const candLabel = c => `${c.title} — ${c.artist}（${fmt(c.dur)}，差 ${c.delta} 秒）`;
+const candLabel = c => t("candLabel", {t: c.title, a: c.artist, d: fmt(c.dur), x: c.delta});
 async function lookupOne(row, s, btn){
   row.querySelector(".sugg")?.remove();
   const html0 = btn.innerHTML; btn.disabled = true; btn.innerHTML = "…";
@@ -806,18 +824,18 @@ async function lookupOne(row, s, btn){
   try { j = await (await fetch(`/api/lookup/${s.id}`, {method: "POST"})).json(); } catch (err) { j = {error: err.message}; }
   btn.disabled = false; btn.innerHTML = html0;
   const box = document.createElement("div"); box.className = "sugg";
-  if (j.error) box.innerHTML = `<span style="color:var(--danger)">查詢失敗：${esc(j.error)}</span>`;
-  else if (!j.candidates.length) box.innerHTML = `查不到，請按 ✏️ 自己改。`;
+  if (j.error) box.innerHTML = `<span style="color:var(--danger)">${t("lookupFail", {e: esc(j.error)})}</span>`;
+  else if (!j.candidates.length) box.innerHTML = t("noCand");
   else {
-    box.innerHTML = `<span>是哪一首？點一下套用：</span>` + j.candidates.map((c, i) =>
-      `<button class="c" data-i="${i}">${esc(c.title)} — ${esc(c.artist)} <small>${fmt(c.dur)}${same(s, c) ? "・目前就是這個" : ""}</small></button>`).join("");
+    box.innerHTML = `<span>${t("whichOne")}</span>` + j.candidates.map((c, i) =>
+      `<button class="c" data-i="${i}">${esc(c.title)} — ${esc(c.artist)} <small>${fmt(c.dur)}${same(s, c) ? t("current") : ""}</small></button>`).join("");
     box.addEventListener("click", async ev => {
       const b = ev.target.closest("button.c"); if (!b) return; ev.stopPropagation();
       const c = j.candidates[+b.dataset.i];
       await api(`/api/song/${s.id}`, {title: c.title, artist: c.artist}); box.remove(); load();
     });
   }
-  box.insertAdjacentHTML("beforeend", `<button class="btn plain" data-x>收起</button>`);
+  box.insertAdjacentHTML("beforeend", `<button class="btn plain" data-x>${t("collapse")}</button>`);
   box.querySelector("[data-x]").onclick = ev => { ev.stopPropagation(); box.remove(); };
   row.appendChild(box);
 }
@@ -830,7 +848,7 @@ async function proofAll(){
 async function pollProof(){
   clearTimeout(pfTimer);
   const st = await (await fetch("/api/lookup-all")).json();
-  $("#pfProg").textContent = st.state === "running" ? `查詢中 ${st.done}／${st.total}` : `完成，共 ${st.total} 首`;
+  $("#pfProg").textContent = st.state === "running" ? t("pfRunning", {d: st.done, t: st.total}) : t("pfDone", {n: st.total});
   $("#pfBar").style.width = (st.total ? st.done / st.total * 100 : 100) + "%";
   let nSame = 0;
   for (const r of st.results){
@@ -844,16 +862,16 @@ async function pollProof(){
       <input type="checkbox" ${conf === "high" ? "checked" : ""} ${top ? "" : "disabled"}>
       <div class="old">${esc(r.title)}<br><small>${esc(r.artist)}</small></div>
       <div class="arrow">→</div>
-      <div>${top ? `<select>${r.candidates.map((c, i) => `<option value="${i}">${esc(candLabel(c))}</option>`).join("")}<option value="-1">保留原本</option></select>`
-                 : `<span style="color:var(--sub)">${r.error ? "查詢失敗：" + esc(r.error) : "查不到，請自己改"}</span>`}</div>
-      <div class="bd ${conf}">${{high: "高", low: "待確認", none: "—"}[conf]}</div>`;
+      <div>${top ? `<select>${r.candidates.map((c, i) => `<option value="${i}">${esc(candLabel(c))}</option>`).join("")}<option value="-1">${t("keep")}</option></select>`
+                 : `<span style="color:var(--sub)">${r.error ? t("lookupFail", {e: esc(r.error)}) : t("notFoundSelf")}</span>`}</div>
+      <div class="bd ${conf}">${{high: t("hi"), low: t("low"), none: "—"}[conf]}</div>`;
     row._cands = r.candidates;
     row.querySelector("select")?.addEventListener("change", ev => { row.querySelector("input").checked = ev.target.value !== "-1"; });
     $("#pfList").appendChild(row);
   }
-  $("#pfSame").textContent = nSame ? `${nSame} 首已經是正確的中文名` : "";
+  $("#pfSame").textContent = nSame ? t("pfSame", {n: nSame}) : "";
   if (st.state === "running") pfTimer = setTimeout(pollProof, 1000);
-  else if (!$("#pfList").children.length) $("#pfList").innerHTML = `<div class="empty">全部都已經是正確的中文名了 👍</div>`;
+  else if (!$("#pfList").children.length) $("#pfList").innerHTML = `<div class="empty">${t("pfAllOk")}</div>`;
 }
 $("#proofAll").onclick = proofAll;
 $("#pfClose").onclick = () => { clearTimeout(pfTimer); $("#proof").classList.add("hidden"); load(); };
@@ -865,8 +883,8 @@ $("#pfApply").onclick = async () => {
     const c = r._cands[i];
     await api(`/api/song/${r.dataset.id}`, {title: c.title, artist: c.artist}); r.remove();
   }
-  btn.disabled = false; btn.textContent = `已套用 ${rows.length} 首`;
-  setTimeout(() => btn.textContent = "套用勾選的", 1800); load();
+  btn.disabled = false; btn.textContent = t("applied", {n: rows.length});
+  setTimeout(() => btn.textContent = t("pfApply"), 1800); load();
 };
 
 /* ---------------- 最終評分＋頒獎 ---------------- */
@@ -882,41 +900,41 @@ function standings(){
 }
 const aw = {step: 0, max: 0, groups: {}};
 function openAwards(){
-  if (!players.length){ alert("還沒有玩家，先到第 2 步加名字。"); return; }
+  if (!players.length){ alert(t("noPlayersAlert")); return; }
   pause();
   const rows = standings(), nPlayed = rounds.filter(r => r.revealed || r.winners.length).length;
   $("#awBrand").textContent = partyName();
-  $("#awSub").textContent = `共 ${nPlayed} 題・${players.length} 位玩家`;
+  $("#awSub").textContent = t("awSub", {n: nPlayed, p: players.length});
   aw.groups = {1: [], 2: [], 3: []};
   rows.forEach(r => { if (r.correct > 0 && r.place <= 3) aw.groups[r.place].push(r); });
   document.querySelectorAll(".pod").forEach(el => {
     const g = aw.groups[el.dataset.p];
     el.classList.remove("show"); el.classList.toggle("empty", !g.length);
     el.querySelector(".nm").innerHTML = g.map(r => esc(r.p.name)).join("<br>");
-    el.querySelector(".sc").innerHTML = g.length ? `猜對 ${g[0].correct} 題` + (isFinite(g[0].avg) ? `<br>平均第 ${g[0].avg.toFixed(1)} 軌就猜到` : "") : "";
+    el.querySelector(".sc").innerHTML = g.length ? t("podSc", {n: g[0].correct}) + (isFinite(g[0].avg) ? "<br>" + t("podAvg", {x: g[0].avg.toFixed(1)}) : "") : "";
   });
   $("#rankT").innerHTML = rows.map(r => `<tr><td class="n">${r.place}</td><td>${esc(r.p.name)}</td>
-    <td class="c"><b>${r.correct}</b> 題</td><td class="d">${isFinite(r.avg) ? `平均第 ${r.avg.toFixed(1)} 軌` : "—"}</td></tr>`).join("");
+    <td class="c">${t("rankN", {n: r.correct})}</td><td class="d">${isFinite(r.avg) ? t("rankAvg", {x: r.avg.toFixed(1)}) : "—"}</td></tr>`).join("");
   const prizes = [];
   const ear = [...rows].sort((a, b) => b.first - a.first)[0];
   if (ear && ear.first > 0){
-    const tied = rows.filter(r => r.first === ear.first).map(r => esc(r.p.name)).join("、");
-    prizes.push(["👂 神耳獎", tied, `只聽鼓聲就猜對 ${ear.first} 次`]);
+    const tied = rows.filter(r => r.first === ear.first).map(r => esc(r.p.name)).join(t("listSep"));
+    prizes.push([t("ear"), tied, t("earD", {n: ear.first})]);
   }
   const done = rounds.filter(r => r.revealed);
   if (done.length){
     const min = Math.min(...done.map(r => r.winners.length)), max = Math.max(...done.map(r => r.winners.length));
     if (min === 0 || max > min){
-      const hard = done.filter(r => r.winners.length === min).map(r => esc(r.title)).slice(0, 3).join("、");
-      prizes.push(["🤯 最難的一題", hard, min === 0 ? "沒有人猜到" : `只有 ${min} 人猜到`]);
+      const hard = done.filter(r => r.winners.length === min).map(r => esc(r.title)).slice(0, 3).join(t("listSep"));
+      prizes.push([t("hard"), hard, min === 0 ? t("hard0") : t("hardN", {n: min})]);
     }
     if (max > min){
-      const easy = done.filter(r => r.winners.length === max).map(r => esc(r.title)).slice(0, 3).join("、");
-      prizes.push(["🎤 全場大合唱", easy, `${max} 人猜到`]);
+      const easy = done.filter(r => r.winners.length === max).map(r => esc(r.title)).slice(0, 3).join(t("listSep"));
+      prizes.push([t("easy"), easy, t("easyD", {n: max})]);
     }
   }
   $("#prizes").innerHTML = prizes.length ? prizes.map(([k, v, d]) => `<div class="prize"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("")
-    : `<div style="color:var(--dim)">還沒有公布過的題目。</div>`;
+    : `<div style="color:var(--dim)">${t("noRevealed")}</div>`;
   aw.seq = [3, 2, 1].filter(p => aw.groups[p].length);
   aw.step = 0; aw.max = aw.seq.length + 1;
   ["#library", "#stage", "#topbar"].forEach(s => $(s).classList.add("hidden"));
@@ -924,7 +942,7 @@ function openAwards(){
   const pod = $("#podium"); pod.classList.remove("up"); void pod.offsetWidth;
   requestAnimationFrame(() => pod.classList.add("up"));
   confetti.stop();
-  $("#awHint").textContent = aw.seq.length ? "點一下（或按 →）揭曉下一名・Esc 回去" : "還沒有人猜對任何一題・Esc 回去";
+  $("#awHint").textContent = aw.seq.length ? t("awHintGo") : t("awHintNone");
   if (!aw.seq.length) awStep(1);
 }
 function awStep(d){
@@ -933,7 +951,7 @@ function awStep(d){
   document.querySelectorAll(".pod").forEach(el => el.classList.toggle("show", shown.includes(+el.dataset.p)));
   $("#awards").classList.toggle("aw-final", aw.step >= aw.max);
   if (d > 0 && shown[shown.length - 1] === 1 && aw.step === aw.seq.length) confetti.burst();
-  if (aw.step >= aw.max) $("#awHint").textContent = "Esc 回去";
+  if (aw.step >= aw.max) $("#awHint").textContent = t("awHintEnd");
 }
 function closeAwards(){ confetti.stop(); $("#awards").classList.add("hidden"); if (eng.song) showStage(); else showLib(); }
 $("#awards").addEventListener("click", () => awStep(1));
@@ -998,7 +1016,7 @@ function applyGain(k, ramp=.06){
 function setLabel(st, state){
   const lb = document.querySelector(`.lb[data-k="${st.k}"]`); if (!lb) return;
   lb.classList.toggle("on", state !== "off"); lb.classList.toggle("muted", state === "muted");
-  lb.querySelector("small").textContent = {off: "🔒 還沒放", on: "播放中", muted: "靜音中（點一下打開）"}[state];
+  lb.querySelector("small").textContent = {off: t("lbOff"), on: t("lbOn"), muted: t("lbMuted")}[state];
 }
 function unlock(i){
   const st = STEMS[i]; if (!st || eng.unlockAt[st.k] !== undefined) return;
@@ -1029,28 +1047,28 @@ function reveal(silent){
   if (r && !r.revealed){ r.revealed = true; r.revealLevel = guessedAt; saveScore(); }
   eng.revealed = true;
   STEMS.forEach((_, i) => unlock(i));
-  $("#cLv").textContent = guessedAt;
+  $("#cLvT").textContent = t("revealedAt", {n: guessedAt});
   updateUI();
   if (!silent) $("#reveal").classList.add("show");
 }
 function updateUI(){
   const L = Math.max(1, eng.level), nxt = STEMS[eng.level];
   if (eng.revealed){
-    $("#qText").innerHTML = `答案是 <em>${esc(eng.song?.title || "")}</em>`;
-    $("#hint").textContent = (eng.song?.artist ? `${eng.song.artist}・` : "") + "按 ↩ 少一軌，可以一軌一軌退回去回味";
+    $("#qText").innerHTML = t("qAnswer", {t: esc(eng.song?.title || "")});
+    $("#hint").textContent = (eng.song?.artist ? `${eng.song.artist}・` : "") + t("hintRev");
   } else {
-    $("#qText").innerHTML = L === 1 ? `聽得出來<em>這是哪首歌</em>嗎？` : `現在聽得出來了嗎？`;
-    $("#hint").textContent = L === 1 ? "現在只有 🥁 鼓聲，猜到的人大聲喊出來！" :
-      L < 4 ? `加入了 ${STEMS[L-1].em} ${STEMS[L-1].name}（第 ${L} 軌，共 4 軌）` : "🎤 主唱也來了，最後機會！";
+    $("#qText").innerHTML = L === 1 ? t("q1") : t("qN");
+    $("#hint").textContent = L === 1 ? t("h1") :
+      L < 4 ? t("hN", {s: `${STEMS[L-1].em} ${STEMS[L-1].name}`, n: L}) : t("h4");
   }
   const b = $("#bNext");
   b.disabled = !eng.song || eng.loading || eng.level >= 4;
-  b.innerHTML = eng.level >= 4 ? "四軌都放了" : `➕ 再加一軌：${nxt.em} ${nxt.name}`;
-  $("#bReveal").innerHTML = eng.revealed ? "下一題 →" : "🎉 公布答案";
+  b.innerHTML = eng.level >= 4 ? t("allTracks") : t("addTrackN", {s: `${nxt.em} ${nxt.name}`});
+  $("#bReveal").innerHTML = eng.revealed ? t("nextArrow") : t("reveal");
   $("#bPrev").disabled = eng.level <= 1;
-  $("#bPlay").textContent = eng.playing ? "⏸ 暫停" : "▶ 繼續播";
+  $("#bPlay").textContent = eng.playing ? t("pause") : t("resume");
   $("#bPrevQ").disabled = !(curRound > 0);
-  $("#bNextQ").textContent = eng.revealed ? "⏭ 下一題" : "⏭ 跳過這題";
+  $("#bNextQ").textContent = eng.revealed ? t("nextQ") : t("skip");
 }
 
 async function startQuestion(s, opt = {}){
@@ -1063,14 +1081,14 @@ async function startQuestion(s, opt = {}){
   if (opt.roundIdx != null) curRound = opt.roundIdx;
   else { rounds.push({songId: s.id, title: s.title, winners: [], lv: {}}); curRound = rounds.length - 1; saveScore(); }
   renderBoards();
-  $("#roundNo").textContent = `第 ${curRound + 1} 題` + (curRound < rounds.length - 1 ? "（回顧）" : "");
+  $("#roundNo").textContent = t("round", {n: curRound + 1}) + (curRound < rounds.length - 1 ? t("review") : "");
   $("#reveal").classList.remove("show");
-  $("#cTitle").textContent = s.title || "（未命名）";
+  $("#cTitle").textContent = s.title || t("untitled");
   $("#cArtist").textContent = s.artist || "";
   const art = $("#cArt");
   if (s.cover){ const u = `url(/media/${s.id}/cover.jpg?v=${s.version})`; art.style.backgroundImage = u; art.textContent = ""; $("#cCard").style.setProperty("--cover", u); }
   else { art.style.backgroundImage = ""; art.textContent = "🎵"; $("#cCard").style.removeProperty("--cover"); }
-  buildLabels(); updateUI(); msg("載入中…");
+  buildLabels(); updateUI(); msg(t("loading"));
   try{
     const v = s.version;
     const [peaks, ...bufs] = await Promise.all([
@@ -1087,23 +1105,23 @@ async function startQuestion(s, opt = {}){
     eng.loading = false; msg("");
     play(); unlock(0);
     if (opt.revealed) reveal(true);
-  }catch(err){ eng.loading = false; msg("載入失敗：" + err.message); }
+  }catch(err){ eng.loading = false; msg(t("loadFail", {e: err.message})); }
 }
 function goRound(i){
   const r = rounds[i]; if (!r) return;
   const s = songs.find(x => x.id === r.songId);
-  if (!s || s.state !== "ready"){ alert(`第 ${i + 1} 題的歌（${r.title}）已經不在曲庫裡了。`); return; }
+  if (!s || s.state !== "ready"){ alert(t("gone", {n: i + 1, t: r.title})); return; }
   startQuestion(s, {roundIdx: i, revealed: !!r.revealed});
 }
-function prevQuestion(){ if (curRound === null || curRound <= 0){ msgFlash("已經是第一題"); return; } goRound(curRound - 1); }
+function prevQuestion(){ if (curRound === null || curRound <= 0){ msgFlash(t("firstQ")); return; } goRound(curRound - 1); }
 function msgFlash(t){ msg(t); setTimeout(() => { if ($("#stageMsg").textContent === t) msg(""); }, 1200); }
 function nextQuestion(){
   if (curRound !== null && curRound < rounds.length - 1) return goRound(curRound + 1);
   const pool = songs.filter(s => s.state === "ready" && !played.has(s.id));
   if (!pool.length){
     const any = songs.some(s => s.state === "ready");
-    if (!any){ alert("還沒有拆好軌的歌。"); showLib(); return; }
-    if (confirm("歌都玩過了！要把全部歌改回「沒玩過」再玩一輪嗎？\n（按取消就去頒獎）")){ played.clear(); savePlayed(); return nextQuestion(); }
+    if (!any){ alert(t("noReady")); showLib(); return; }
+    if (confirm(t("allPlayed"))){ played.clear(); savePlayed(); return nextQuestion(); }
     return players.length ? openAwards() : showLib();
   }
   startQuestion(pool[Math.floor(Math.random() * pool.length)]);
@@ -1115,7 +1133,7 @@ function buildLabels(){
   for (const st of STEMS){
     const d = document.createElement("div");
     d.className = "lb"; d.dataset.k = st.k; d.style.setProperty("--c", `var(${st.c})`);
-    d.innerHTML = `<span class="em">${st.em}</span><span><b>${st.name}</b><small>🔒 還沒放</small></span>`;
+    d.innerHTML = `<span class="em">${st.em}</span><span><b>${st.name}</b><small>${t("lbOff")}</small></span>`;
     d.onclick = () => { if (eng.unlockAt[st.k] === undefined) return;
       eng.muted[st.k] = !eng.muted[st.k]; setLabel(st, eng.muted[st.k] ? "muted" : "on"); applyGain(st.k); };
     box.appendChild(d);
