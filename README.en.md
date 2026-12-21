@@ -17,6 +17,19 @@ A guess-the-song party game. An AI model splits a song into four stems: **🥁 d
 
 <sub>Album artwork is hidden in the screenshots.</sub>
 
+## The online demo is intentionally different from this repo
+
+If you don't want to install anything, try **https://party.runningmumu.com** first. It's a demo the author runs on their own computer, and it **deliberately differs** from the code here:
+
+| | GitHub version (install it yourself) | Online demo |
+|---|---|---|
+| Songs | iTunes 30-second previews + your own audio files | iTunes 30-second previews only |
+| Deleting songs / clearing the library | Yes | No |
+| Song library | Yours alone | Shared by all visitors — you'll see songs others added |
+| Availability | Any time | Only while the author's computer is on, and it may go away at any time |
+
+Uploads are off so strangers can't upload copyrighted audio; deleting is off so nobody can wipe the shared library. The demo's code isn't in this repo. For full songs and your own library, install it as described below.
+
 ## Requirements
 
 Stem separation uses the open-source AI model [Demucs](https://github.com/facebookresearch/demucs) (htdemucs). It **runs on your own computer** and does not call any cloud AI service.

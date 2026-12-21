@@ -17,6 +17,19 @@ Un blind test pour vos soirées. Une IA sépare une chanson en quatre pistes : *
 
 <sub>Captures de l'interface en anglais. Les pochettes d'album sont masquées.</sub>
 
+## La démo en ligne est volontairement différente de ce dépôt
+
+Pour essayer sans rien installer, allez d'abord sur **https://party.runningmumu.com**. C'est une démo que l'auteur fait tourner sur son propre ordinateur, et elle **diffère volontairement** du code d'ici :
+
+| | Version GitHub (à installer soi-même) | Démo en ligne |
+|---|---|---|
+| Chansons | Extraits iTunes de 30 s + vos propres fichiers audio | Extraits iTunes de 30 s uniquement |
+| Supprimer des chansons / vider la bibliothèque | Oui | Non |
+| Bibliothèque | Rien qu'à vous | Partagée par tous les visiteurs : vous verrez les chansons ajoutées par d'autres |
+| Disponibilité | À tout moment | Seulement quand l'ordinateur de l'auteur est allumé ; elle peut disparaître à tout moment |
+
+L'import est désactivé pour que des inconnus ne puissent pas déposer d'audio protégé par le droit d'auteur ; la suppression l'est pour que personne ne vide la bibliothèque commune. Le code de la démo ne se trouve pas dans ce dépôt. Pour des chansons entières et votre propre bibliothèque, installez l'outil comme décrit ci-dessous.
+
 ## Prérequis
 
 La séparation utilise le modèle d'IA open source [Demucs](https://github.com/facebookresearch/demucs) (htdemucs). Il **tourne sur votre propre ordinateur** et n'appelle aucun service d'IA dans le cloud.

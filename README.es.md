@@ -17,6 +17,19 @@ Un juego de adivinar canciones para fiestas. Una IA separa una canción en cuatr
 
 <sub>Capturas de la interfaz en inglés. Las portadas de los álbumes están ocultas.</sub>
 
+## La demo en línea es distinta a propósito de este repositorio
+
+Si no quieres instalar nada, prueba primero en **https://party.runningmumu.com**. Es una demo que el autor ejecuta en su propio ordenador, y **difiere a propósito** del código de aquí:
+
+| | Versión de GitHub (la instalas tú) | Demo en línea |
+|---|---|---|
+| Canciones | Avances de 30 s de iTunes + tus propios archivos de audio | Solo avances de 30 s de iTunes |
+| Borrar canciones / vaciar la biblioteca | Sí | No |
+| Biblioteca | Solo tuya | Compartida por todos los visitantes: verás canciones que añadieron otros |
+| Disponibilidad | Siempre | Solo mientras el ordenador del autor esté encendido; puede desaparecer en cualquier momento |
+
+La subida está desactivada para que desconocidos no puedan subir audio con derechos de autor; el borrado, para que nadie vacíe la biblioteca compartida. El código de la demo no está en este repositorio. Para canciones completas y tu propia biblioteca, instálalo como se explica abajo.
+
 ## Requisitos
 
 La separación usa el modelo de IA de código abierto [Demucs](https://github.com/facebookresearch/demucs) (htdemucs). **Se ejecuta en tu propio ordenador** y no llama a ningún servicio de IA en la nube.
