@@ -299,9 +299,12 @@
   }
   /* 直式（手機、直式影片） */
   @media (max-aspect-ratio: 4/5){
-    #stage{padding:3vh 4vw 2.4vh;gap:1.4vh}
+    /* 手機瀏覽器的網址列會吃掉高度：四軌給保底高度，內容放不下就讓舞台捲動，不要把四軌擠扁 */
+    #stage{padding:3vh 4vw 2.4vh;gap:1.4vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
     .shead #brandStage{display:none}
-    .tracks{grid-template-columns:30vw 1fr;padding:1.2vh 2.4vw}
+    .ask .q{font-size:clamp(24px,4.6vh,56px)}
+    .tracks{grid-template-columns:30vw 1fr;padding:1.2vh 2.4vw;flex:1 0 auto;min-height:max(220px,30vh)}
+    .labels{grid-template-rows:repeat(4,minmax(44px,1fr))}
     .lb small{display:none}
     .board{padding:1.2vh 3vw;gap:1vh 2vw}
     .board h3{width:100%}
