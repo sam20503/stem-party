@@ -24,10 +24,12 @@ import webbrowser
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 import numpy as np
 import soundfile as sf
+
+import rooms
 
 ROOT = Path(__file__).resolve().parent
 SONGS = ROOT / "songs"
@@ -455,7 +457,8 @@ class Handler(SimpleHTTPRequestHandler):
         super().__init__(*a, directory=str(ROOT / "web"), **kw)
 
     def end_headers(self):  # 頁面本身不快取，改版後重新整理就生效
-        if urlparse(self.path).path in ("/", "/index.html", "/i18n.js"):
+        if urlparse(self.path).path in ("/", "/index.html", "/i18n.js", "/play.html", "/room.js",
+                                        "/card.js", "/qr.js", "/i18n-room.js"):
             self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
@@ -479,8 +482,28 @@ class Handler(SimpleHTTPRequestHandler):
             raise ValueError("檔案大小不對（上限 400 MB）")
         return self.rfile.read(n)
 
+    def room_api(self, method):
+        """手機搶答房間的 API（rooms.py）；不是房間路徑就回 False。"""
+        u = urlparse(self.path)
+        if not u.path.startswith("/api/room"):
+            return False
+        try:
+            body = json.loads(self.read_body(16 * 1024) or b"{}") if method == "POST" else {}
+            res = rooms.handle(method, u.path, parse_qs(u.query), body if isinstance(body, dict) else {})
+        except Exception as e:  # noqa: BLE001
+            res = (400, {"error": f"{type(e).__name__}: {e}"})
+        if res is None:
+            self.send_error(HTTPStatus.NOT_FOUND)
+        else:
+            self.send_json(res[1], res[0])
+        return True
+
     def do_GET(self):
         path = urlparse(self.path).path
+        if self.room_api("GET"):
+            return
+        if path == "/api/info":  # 手機要連哪個網址（None＝沒開 --lan，手機連不到）
+            return self.send_json({"joinBase": JOIN_BASE})
         if path == "/api/songs":
             return self.send_json({"songs": list_songs()})
         if path == "/api/search":
@@ -517,6 +540,8 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
+        if self.room_api("POST"):
+            return
         try:
             if path == "/api/upload":
                 name = unquote(self.headers.get("X-Filename") or "song.mp3")
@@ -590,10 +615,26 @@ class Handler(SimpleHTTPRequestHandler):
         return self.send_error(HTTPStatus.NOT_FOUND)
 
 
+JOIN_BASE = None  # 手機加入房間用的網址開頭；--lan 才有
+
+
+def lan_ip() -> str:
+    import socket
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("10.255.255.255", 1))  # 不會真的送出封包，只是讓系統選出區網網卡
+        return s.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
+    finally:
+        s.close()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-open", action="store_true")
+    ap.add_argument("--lan", action="store_true", help="讓同一個 Wi-Fi 的手機連進來搶答（會綁在 0.0.0.0，區網內的人都連得到）")
     args = ap.parse_args()
     for tool in ("ffmpeg", "ffprobe"):
         if not shutil.which(tool):
@@ -601,8 +642,13 @@ def main():
     SONGS.mkdir(exist_ok=True)
     threading.Thread(target=worker, daemon=True).start()
     resume_pending()
-    srv = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    global JOIN_BASE
+    if args.lan:
+        JOIN_BASE = f"http://{lan_ip()}:{args.port}"
+    srv = ThreadingHTTPServer(("0.0.0.0" if args.lan else "127.0.0.1", args.port), Handler)
     url = f"http://127.0.0.1:{args.port}/"
+    if args.lan:
+        print(f"手機搶答：同一個 Wi-Fi 的手機可以連 {JOIN_BASE}/（區網內的人都連得到這個工具）", flush=True)
     print(f"猜歌派對已啟動：{url}（Ctrl+C 結束）", flush=True)
     if not args.no_open:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()

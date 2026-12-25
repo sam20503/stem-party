@@ -99,15 +99,36 @@ The home screen walks you through three steps:
 
 **Scoring**: each round records who guessed right and at which track. Players are ranked by correct guesses; ties go to whoever guessed earlier on average. Special awards: Golden Ear (most songs named from the drums alone), Hardest song, and Sing-along (the song most people got). Scores are saved in the browser and survive a page reload.
 
+## Answer on phones
+
+Players can answer on their own phones and score automatically, so the host doesn't have to tap names.
+
+1. Start with `--lan`: `./start.command --lan` on macOS/Linux, `start.bat --lan` on Windows. Phones and the computer must be on the same Wi-Fi.
+2. In step 2 (Add players), press "Open a room". A QR code and a 4-character room code appear. During the game, the "📱 code" button at the top right shows the QR code full screen.
+3. Players scan it, type a name and join; they appear in the player list automatically.
+4. For each song, phones show a few titles (the right one plus other songs from your list). A tap shows right or wrong immediately. Correct answers score automatically, with the track number at that moment; a wrong pick locks that player out for the song. The host can still tap names to add or remove points.
+
+- Choices come from your song list, so you need at least 2 songs for choices to appear.
+- With `--lan`, anyone on the same network can reach the tool (including upload and delete). Only use it at home or on a network you trust.
+- Rooms live in memory only; after a server restart, open a new room. No accounts and no cloud services are involved.
+
+## Share a results card
+
+When the awards ceremony is over, press "📸 Share results card" to make a 1080×1920 portrait image (Instagram Story size) with the top players and their scores.
+Phones open the share sheet directly; computers download a PNG.
+
 ## Why not Spotify or Apple Music?
 
 Both services only play full songs through their official players, which are DRM-protected. A web page cannot get the raw audio, so it cannot separate the stems. Spotify has also stopped giving preview URLs to new apps since late 2024. The only audio that can be separated is the 30-second iTunes previews and your own files.
 
 ## Files
 
-- `server.py`: local server (bound to 127.0.0.1 only) and the separation queue
+- `server.py`: local server (bound to 127.0.0.1 only; `--lan` lets phones on your network connect) and the separation queue
 - `web/index.html`: the three-step home screen, the game stage and the awards screen (no frontend dependencies)
 - `web/i18n.js`: the six interface languages. Add `?lang=en` (or `zh-TW`, `zh-CN`, `ja`, `fr`, `es`) to the URL to pick one directly
+- `rooms.py`: rooms for answering on phones (kept in memory)
+- `web/play.html`: the players' phone page
+- `web/room.js`, `web/qr.js`, `web/card.js`, `web/i18n-room.js`: the host's room and QR code, the results card, and the six languages for both
 - `start.command` / `start.bat` / `requirements.txt`: launchers and installation
 - `demo/`: scripts for screenshots and a showcase video (optional; needs Node.js and Playwright's Chromium)
 - `docs/`: screenshots for this README

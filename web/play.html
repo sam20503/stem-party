@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff4f8b">
+<title>🎉</title>
+<style>
+  :root{--bg:#fff8ef;--card:#fff;--soft:#fff1e2;--text:#2b2140;--sub:#6f6585;--dim:#a79fb8;--line:rgba(43,33,64,.08);
+    --accent:#ff4f8b;--accent2:#ff8a1f;--ok:#2fb36b;--danger:#e5484d;--shadow:0 10px 30px -12px rgba(80,40,120,.25)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Segoe UI",sans-serif}
+  main{max-width:520px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))}
+  header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  header .logo{font-size:28px} header .pn{font-weight:900;font-size:19px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .me{background:var(--card);border-radius:999px;padding:6px 14px;font-weight:800;box-shadow:var(--shadow);white-space:nowrap}
+  .me b{color:var(--accent)}
+  .card{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:22px}
+  h1{font-size:24px;margin:0 0 16px}
+  input{width:100%;font:inherit;font-size:20px;padding:14px 16px;border:2px solid var(--line);border-radius:16px;background:var(--soft);margin-bottom:12px;outline:none}
+  input:focus{border-color:var(--accent);background:#fff}
+  .btn{display:block;width:100%;font:inherit;font-size:20px;font-weight:800;border:none;border-radius:18px;padding:16px;cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 10px 24px -10px rgba(255,79,139,.7)}
+  .btn:disabled{opacity:.5}
+  .q{font-size:21px;font-weight:900;margin:0 0 4px}
+  .lv{color:var(--sub);font-size:14px;margin-bottom:16px}
+  .choices{display:grid;gap:12px}
+  .ch{font:inherit;font-size:19px;font-weight:800;text-align:left;padding:18px 18px;border-radius:18px;border:3px solid var(--line);
+    background:var(--soft);color:var(--text);cursor:pointer;line-height:1.3;transition:transform .08s}
+  .ch:active{transform:scale(.98)}
+  .ch:disabled{cursor:default}
+  .ch.mine{border-color:var(--text)}
+  .ch.right{background:var(--ok);border-color:var(--ok);color:#fff}
+  .ch.wrong{background:var(--danger);border-color:var(--danger);color:#fff}
+  .ch.dim{opacity:.45}
+  .res{margin-top:16px;font-size:22px;font-weight:900;text-align:center;min-height:30px}
+  .res.ok{color:var(--ok)} .res.no{color:var(--danger)}
+  .wait{text-align:center;padding:30px 0;color:var(--sub);font-size:19px;font-weight:700}
+  .wait .big{font-size:56px;display:block;margin-bottom:10px;animation:bob 1.6s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-8px)}}
+  .err{color:var(--danger);font-weight:700;margin:6px 0 12px}
+  .note{color:var(--sub);font-size:14px;margin-top:12px;line-height:1.5}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+  <header><span class="logo">🎉</span><span class="pn" id="pn"></span><span class="me hidden" id="me"></span></header>
+  <div class="card" id="view"></div>
+</main>
+<script src="i18n.js"></script>
+<script src="i18n-room.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.documentElement.lang = LANG;
+let code = (new URLSearchParams(location.search).get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
+const key = () => "sp.join." + code;
+let me = code ? JSON.parse(localStorage.getItem(key()) || "null") : null;
+let st = null, timer = null, busy = false, lastRes = null;
+$("#pn").textContent = t("partyDefault");
+document.title = t("pjTitle");
+
+function joinView(errMsg){
+  $("#me").classList.add("hidden");
+  $("#view").innerHTML = `<h1>${t("pjTitle")}</h1>
+    ${code ? "" : `<input id="code" maxlength="4" placeholder="${t("roomCodeL")}" autocapitalize="characters" autocomplete="off">`}
+    <input id="name" maxlength="16" placeholder="${t("pjName")}" autocomplete="nickname" value="${esc(localStorage.getItem("sp.myName") || "")}">
+    ${errMsg ? `<div class="err">${esc(errMsg)}</div>` : ""}
+    <button class="btn" id="go">${t("pjJoin")}</button>`;
+  const go = async () => {
+    if (!code){ code = ($("#code").value || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (code.length !== 4){ code = ""; return joinView(t("pjBadCode")); } }
+    const name = $("#name").value.trim(); if (!name){ $("#name").focus(); return; }
+    $("#go").disabled = true;
+    const r = await fetch(`/api/room/${code}/join`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({name})});
+    const j = await r.json().catch(() => ({}));
+    if (r.status !== 200){
+      const msg = j.code === "full" ? t("pjFull") : j.code === "noroom" ? t("pjGone") : (j.error || r.status);
+      if (j.code === "noroom" && !new URLSearchParams(location.search).get("r")) code = "";
+      return joinView(msg);
+    }
+    localStorage.setItem("sp.myName", name);
+    me = j; localStorage.setItem(key(), JSON.stringify(me));
+    history.replaceState(null, "", `?r=${code}`);
+    poll();
+  };
+  $("#go").onclick = go;
+  $("#name").addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+  setTimeout(() => ($("#code") || $("#name")).focus(), 50);
+}
+
+function gone(msgKey){
+  clearTimeout(timer);
+  $("#me").classList.add("hidden");
+  $("#view").innerHTML = `<div class="wait"><span class="big">🙈</span>${t(msgKey)}</div>` +
+    (msgKey === "pjKicked" ? `<button class="btn" id="again">${t("pjRejoin")}</button>` : "");
+  const a = $("#again"); if (a) a.onclick = () => { localStorage.removeItem(key()); me = null; joinView(); };
+}
+
+async function poll(){
+  clearTimeout(timer);
+  try {
+    const r = await fetch(`/api/room/${code}/state?pid=${me.pid}&token=${me.token}`, {cache: "no-store"});
+    const j = await r.json();
+    if (r.status === 404) return gone("pjGone");
+    if (r.status === 403){ return gone("pjKicked"); }
+    st = j; render();
+  } catch {}
+  timer = setTimeout(poll, document.hidden ? 3000 : 1000);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && me) poll(); });
+
+function render(){
+  if (st.name) $("#pn").textContent = st.name;
+  const m = $("#me"); m.classList.remove("hidden");
+  m.innerHTML = `${esc(st.me.name)}・<b>${t("pjScore", {n: st.me.score})}</b>`;
+  const q = st.q, v = $("#view");
+  if (!q){ v.innerHTML = `<div class="wait"><span class="big">🎧</span>${t("pjWait")}</div>`; return; }
+  const sig = JSON.stringify([q.qid, q.open, q.mine, q.correct, q.answer, q.level, q.choices]);
+  if (sig === lastRes) return;  // 沒變就不重畫，免得按鈕閃
+  lastRes = sig;
+  const head = `<div class="q">${t("pjQ", {n: q.qid})}</div><div class="lv">${q.open ? t("pjTrack", {n: q.level}) : ""}</div>`;
+  if (!q.choices.length){
+    v.innerHTML = head + `<div class="wait"><span class="big">📣</span>${t("pjNoChoice")}</div>` +
+      (!q.open && q.title ? `<div class="res">${esc(t("pjAns", {t: q.title}))}</div>` : "");
+    return;
+  }
+  const done = q.mine !== null && q.mine !== undefined;
+  v.innerHTML = head + `<div class="choices">${q.choices.map((c, i) => {
+    let cls = "ch";
+    if (!q.open && i === q.answer) cls += " right";
+    else if (done && i === q.mine) cls += q.correct ? " right" : " wrong";
+    else if (done || !q.open) cls += " dim";
+    return `<button class="${cls}" data-i="${i}" ${done || !q.open ? "disabled" : ""}>${esc(c)}</button>`;
+  }).join("")}</div>
+  <div class="res ${done ? (q.correct ? "ok" : "no") : ""}">${done ? (q.correct ? t("pjRight") : t("pjWrong")) : (!q.open ? t("pjMissed") : "")}</div>
+  ${!q.open && q.title ? `<div class="note" style="text-align:center">${esc(t("pjAns", {t: q.title}))}</div>` : ""}`;
+  v.querySelectorAll(".ch:not(:disabled)").forEach(b => b.onclick = () => answer(q.qid, +b.dataset.i));
+}
+
+async function answer(qid, idx){
+  if (busy) return; busy = true;
+  document.querySelectorAll(".ch").forEach(b => b.disabled = true);
+  try {
+    const r = await fetch(`/api/room/${code}/answer`, {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({pid: me.pid, token: me.token, qid, idx})});
+    const j = await r.json();
+    if (r.status === 200 && st.q && st.q.qid === qid){
+      st.q.mine = j.idx; st.q.correct = j.correct; lastRes = null; render();
+      navigator.vibrate?.(j.correct ? [60, 40, 60] : 200);
+    }
+  } finally { busy = false; poll(); }
+}
+
+if (code && me) poll(); else joinView();
+</script>
+</body>
+</html>

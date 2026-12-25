@@ -99,15 +99,36 @@ L'écran d'accueil vous guide en trois étapes :
 
 **Points** : chaque manche note qui a trouvé et à quelle piste. Le classement se fait au nombre de bonnes réponses ; à égalité, le plus rapide en moyenne passe devant. Prix spéciaux : Oreille d'or (le plus de chansons trouvées avec la batterie seule), La plus dure, Tout le monde chante. Les scores sont gardés dans le navigateur et survivent à un rechargement.
 
+## Répondre sur mobile
+
+Les joueurs peuvent répondre sur leur propre téléphone et marquer automatiquement : l'animateur n'a plus besoin de toucher les noms.
+
+1. Lancez avec `--lan` : `./start.command --lan` sur macOS/Linux, `start.bat --lan` sous Windows. Les téléphones et l'ordinateur doivent être sur le même Wi-Fi.
+2. À l'étape 2 (Ajouter des joueurs), appuyez sur « Ouvrir un salon ». Un QR code et un code de 4 caractères s'affichent. Pendant la partie, le bouton « 📱 code » en haut à droite affiche le QR code en grand.
+3. Les joueurs le scannent, saisissent un prénom et rejoignent ; ils apparaissent automatiquement dans la liste.
+4. À chaque chanson, les téléphones affichent quelques titres (le bon et d'autres chansons de votre liste). Un appui indique tout de suite si c'est juste. Les bonnes réponses marquent automatiquement, avec le numéro de piste du moment ; une erreur bloque la chanson pour ce joueur. L'animateur peut toujours toucher les noms pour ajouter ou retirer des points.
+
+- Les choix viennent de votre liste : il faut au moins 2 chansons pour qu'ils apparaissent.
+- Avec `--lan`, tout le monde sur le même réseau peut accéder à l'outil (y compris l'import et la suppression). Utilisez-le seulement chez vous ou sur un réseau de confiance.
+- Les salons n'existent qu'en mémoire ; après un redémarrage du serveur, ouvrez-en un nouveau. Aucun compte ni service cloud.
+
+## Partager la carte des résultats
+
+À la fin de la remise des prix, appuyez sur « 📸 Partager la carte des résultats » pour créer une image verticale 1080×1920 (format story Instagram) avec les meilleurs joueurs et leurs scores.
+Sur téléphone, le menu de partage s'ouvre directement ; sur ordinateur, un PNG est téléchargé.
+
 ## Pourquoi pas Spotify ou Apple Music ?
 
 Les deux services ne jouent les chansons entières que dans leurs lecteurs officiels, protégés par DRM : une page web ne peut pas récupérer l'audio brut, donc impossible de séparer les pistes. Spotify ne donne plus de liens d'extraits aux nouvelles applications depuis fin 2024. Seuls les extraits iTunes de 30 secondes et vos propres fichiers peuvent être séparés.
 
 ## Fichiers
 
-- `server.py` : serveur local (127.0.0.1 uniquement) et file de séparation
+- `server.py` : serveur local (127.0.0.1 uniquement ; `--lan` laisse les téléphones du réseau se connecter) et file de séparation
 - `web/index.html` : accueil en trois étapes, scène de jeu et podium (aucune dépendance front-end)
 - `web/i18n.js` : les six langues de l'interface. Ajoutez `?lang=fr` (ou `en`, `ja`, `es`, `zh-TW`, `zh-CN`) à l'adresse pour en choisir une
+- `rooms.py` : les salons pour répondre sur mobile (en mémoire)
+- `web/play.html` : la page des joueurs sur téléphone
+- `web/room.js`, `web/qr.js`, `web/card.js`, `web/i18n-room.js` : salon et QR code côté animateur, carte des résultats, et les six langues de ces deux fonctions
 - `docs/` : captures d'écran de ce README
 - `start.command` / `start.bat` / `requirements.txt` : lancement et installation
 - `demo/` : scripts de captures et de vidéo de démonstration (facultatif ; nécessite Node.js et le Chromium de Playwright)

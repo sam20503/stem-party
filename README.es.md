@@ -99,15 +99,36 @@ La pantalla de inicio te guía en tres pasos:
 
 **Puntos**: cada ronda registra quién acertó y en qué pista. La clasificación va por número de aciertos; en caso de empate gana quien acertó antes de media. Premios especiales: Oído de oro (más canciones acertadas solo con la batería), La más difícil y Todos a cantar. Los puntos se guardan en el navegador y no se pierden al recargar.
 
+## Responder con el móvil
+
+Los jugadores pueden responder desde su propio móvil y sumar puntos solos: el anfitrión ya no tiene que tocar nombres.
+
+1. Arranca con `--lan`: `./start.command --lan` en macOS/Linux, `start.bat --lan` en Windows. Los móviles y el ordenador deben estar en la misma Wi-Fi.
+2. En el paso 2 (Añadir jugadores), pulsa «Abrir sala». Aparecen un código QR y un código de 4 caracteres. Durante el juego, el botón «📱 código» arriba a la derecha muestra el QR en grande.
+3. Los jugadores lo escanean, escriben su nombre y se unen; aparecen solos en la lista de jugadores.
+4. En cada canción, los móviles muestran varios títulos (el correcto y otras canciones de tu lista). Al tocar uno se ve al instante si acertaron. Los aciertos suman solos, con el número de pista de ese momento; un fallo bloquea esa canción para ese jugador. El anfitrión puede seguir tocando nombres para sumar o quitar puntos.
+
+- Las opciones salen de tu lista, así que necesitas al menos 2 canciones para que aparezcan.
+- Con `--lan`, cualquiera en la misma red puede entrar en la herramienta (incluido subir y borrar). Úsalo solo en casa o en una red de confianza.
+- Las salas solo existen en memoria; si reinicias el servidor, abre una nueva. No hay cuentas ni servicios en la nube.
+
+## Compartir la tarjeta de resultados
+
+Al terminar la entrega de premios, pulsa «📸 Compartir tarjeta de resultados» para crear una imagen vertical de 1080×1920 (tamaño de historia de Instagram) con los mejores jugadores y sus puntos.
+En el móvil se abre directamente el menú de compartir; en el ordenador se descarga un PNG.
+
 ## ¿Por qué no Spotify o Apple Music?
 
 Ambos servicios solo reproducen canciones completas en sus reproductores oficiales, protegidos con DRM: una página web no puede obtener el audio, así que no se puede separar. Además, desde finales de 2024 Spotify ya no da enlaces de avance a las aplicaciones nuevas. Solo se pueden separar los avances de 30 segundos de iTunes y tus propios archivos.
 
 ## Archivos
 
-- `server.py`: servidor local (solo 127.0.0.1) y cola de separación
+- `server.py`: servidor local (solo 127.0.0.1; con `--lan` se pueden conectar los móviles de tu red) y cola de separación
 - `web/index.html`: inicio en tres pasos, escenario de juego y premios (sin dependencias de front-end)
 - `web/i18n.js`: los seis idiomas de la interfaz. Añade `?lang=es` (o `en`, `fr`, `ja`, `zh-TW`, `zh-CN`) a la dirección para elegir uno
+- `rooms.py`: las salas para responder con el móvil (en memoria)
+- `web/play.html`: la página de los jugadores en el móvil
+- `web/room.js`, `web/qr.js`, `web/card.js`, `web/i18n-room.js`: sala y QR del anfitrión, tarjeta de resultados y los seis idiomas de ambas funciones
 - `docs/`: capturas de este README
 - `start.command` / `start.bat` / `requirements.txt`: arranque e instalación
 - `demo/`: scripts para capturas y vídeo de demostración (opcional; necesita Node.js y el Chromium de Playwright)
